@@ -64,6 +64,31 @@
             gap: 0.5rem;
             color: #374151;
         }
+        /* Expanded Systemic Review, using the existing History page palette. */
+        .ros-guide { background:#eff6ff; border:1px solid #dbeafe; border-radius:.65rem; padding:.85rem 1rem; margin-bottom:1rem; color:#334155; font-size:.875rem; line-height:1.5; }
+        .ros-guide p + p { margin-top:.25rem; }
+        .ros-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 340px),1fr)); gap:1rem; align-items:start; }
+        .ros-group { min-width:0; border:1px solid #e2e8f0; border-radius:.75rem; padding:1rem; background:#fff; }
+        .ros-group h3 { font-size:1rem; font-weight:700; color:#1e3a8a; border-bottom:1px solid #dbeafe; padding-bottom:.65rem; margin-bottom:.75rem; }
+        .ros-hint { color:#64748b; font-size:.8rem; margin-bottom:.7rem; line-height:1.45; }
+        .ros-symptoms { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.52rem .85rem; }
+        .ros-check { font-size:.875rem; line-height:1.35; align-items:flex-start; cursor:pointer; }
+        .ros-check input { flex:0 0 auto; margin-top:.15rem; accent-color:#2563eb; width:1rem; height:1rem; }
+        .ros-tri { grid-column:1/-1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem .6rem; padding:.42rem 0; border:0; border-bottom:1px solid #f1f5f9; }
+        .ros-tri-label { font-size:.875rem; font-weight:500; color:#334155; flex:1 1 130px; }
+        .ros-segments { display:inline-flex; flex:none; align-items:stretch; border:1px solid #cbd5e1; border-radius:.45rem; overflow:visible; background:#f8fafc; }
+        .ros-state { position:relative; cursor:pointer; border-right:1px solid #cbd5e1; }
+        .ros-state:last-child { border-right:0; }
+        .ros-state input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+        .ros-state span { display:block; font-size:.75rem; white-space:nowrap; padding:.35rem .5rem; color:#64748b; }
+        .ros-state input:checked + span { background:#e2e8f0; color:#334155; font-weight:600; }
+        .ros-state input[value="yes"]:checked + span { background:#dcfce7; color:#166534; }
+        .ros-state input[value="no"]:checked + span { background:#fee2e2; color:#991b1b; }
+        .ros-state input:focus-visible + span { outline:2px solid #2563eb; outline-offset:-2px; }
+        .ros-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+        .ros-notes-label { display:block; color:#475569; font-size:.8rem; font-weight:600; margin:.9rem 0 .35rem; }
+        .ros-notes { font-size:.875rem; min-height:3.7rem; resize:vertical; }
+        @media(max-width:420px) { .ros-symptoms { grid-template-columns:minmax(0,1fr); } .ros-tri-label { flex-basis:100%; } }
         .ts-dropdown {
             background-color: white !important;
             z-index: 50 !important;
@@ -141,18 +166,11 @@
 
         <div class="section-card" id="systemicReviewSection">
             <h2 class="section-title">Systemic Review</h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">General</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Fever"> Fever</label><label class="checkbox-label"><input type="checkbox" data-symptom="Chills, Rigors"> Chills, Rigors</label><label class="checkbox-label"><input type="checkbox" data-symptom="Weight Loss"> Weight Loss</label><label class="checkbox-label"><input type="checkbox" data-symptom="Night Sweats"> Night Sweats</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Nervous</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Headache"> Headache</label><label class="checkbox-label"><input type="checkbox" data-symptom="Weakness"> Weakness</label><label class="checkbox-label"><input type="checkbox" data-symptom="Parasthesia"> Parasthesia</label><label class="checkbox-label"><input type="checkbox" data-symptom="LOC"> LOC</label><label class="checkbox-label"><input type="checkbox" data-symptom="Seizure"> Seizure</label><label class="checkbox-label"><input type="checkbox" data-symptom="Vertigo"> Vertigo</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Cardiovascular (CVS)</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Chest Pain"> Chest Pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Palpitation"> Palpitation</label><label class="checkbox-label"><input type="checkbox" data-symptom="Dyspnea"> Dyspnea</label><label class="checkbox-label"><input type="checkbox" data-symptom="Orthopnea"> Orthopnea</label><label class="checkbox-label"><input type="checkbox" data-symptom="P.N.D."> P.N.D.</label><label class="checkbox-label"><input type="checkbox" data-symptom="Syncope"> Syncope</label><label class="checkbox-label"><input type="checkbox" data-symptom="Edema"> Edema</label><label class="checkbox-label"><input type="checkbox" data-symptom="Claudication"> Claudication</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Respiratory</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Cough"> Cough</label><label class="checkbox-label"><input type="checkbox" data-symptom="Sputum"> Sputum</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hemoptysis"> Hemoptysis</label><label class="checkbox-label"><input type="checkbox" data-symptom="Wheeze"> Wheeze</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hoarseness"> Hoarseness</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Gastrointestinal (GIT)</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Anorexia"> Anorexia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Nausea"> Nausea</label><label class="checkbox-label"><input type="checkbox" data-symptom="Vomiting"> Vomiting</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hematemesis"> Hematemesis</label><label class="checkbox-label"><input type="checkbox" data-symptom="Dysphagia"> Dysphagia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Heartburn"> Heartburn</label><label class="checkbox-label"><input type="checkbox" data-symptom="Abdominal Pain"> Abdominal Pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Jaundice"> Jaundice</label><label class="checkbox-label"><input type="checkbox" data-symptom="Diarrhea"> Diarrhea</label><label class="checkbox-label"><input type="checkbox" data-symptom="Constipation"> Constipation</label><label class="checkbox-label"><input type="checkbox" data-symptom="Melena"> Melena</label><label class="checkbox-label"><input type="checkbox" data-symptom="Rectal Bleeding"> Rectal Bleeding</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Musculoskeletal</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Pain"> Pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Arthralgia"> Arthralgia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Myalgia"> Myalgia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Back Pain"> Back Pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Stiffness"> Stiffness</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Urological</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Frequency"> Frequency</label><label class="checkbox-label"><input type="checkbox" data-symptom="Urgency"> Urgency</label><label class="checkbox-label"><input type="checkbox" data-symptom="Dysuria"> Dysuria</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hematuria"> Hematuria</label><label class="checkbox-label"><input type="checkbox" data-symptom="Loin Pain"> Loin Pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Polyuria"> Polyuria</label><label class="checkbox-label"><input type="checkbox" data-symptom="Oligouria"> Oligouria</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Endocrine</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Heat Intolerance"> Heat Intolerance</label><label class="checkbox-label"><input type="checkbox" data-symptom="Cold Intolerance"> Cold Intolerance</label><label class="checkbox-label"><input type="checkbox" data-symptom="Neck Swelling"> Neck Swelling</label><label class="checkbox-label"><input type="checkbox" data-symptom="Thirst"> Thirst</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hirsutism"> Hirsutism</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Hematological</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Anemia"> Anemia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Bleeding"> Bleeding</label><label class="checkbox-label"><input type="checkbox" data-symptom="Thrombosis"> Thrombosis</label><label class="checkbox-label"><input type="checkbox" data-symptom="Transfusion Hx"> Transfusion Hx</label></div>
-                <div class="space-y-2"><h3 class="font-semibold text-gray-700 border-b pb-1 mb-2">Integumentary</h3><label class="checkbox-label"><input type="checkbox" data-symptom="Skin Rash"> Skin Rash</label><label class="checkbox-label"><input type="checkbox" data-symptom="Itching"> Itching</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hair Loss"> Hair Loss</label><label class="checkbox-label"><input type="checkbox" data-symptom="Nail Changes"> Nail Changes</label><label class="checkbox-label"><input type="checkbox" data-symptom="Ulceration"> Ulceration</label></div>
+            <div class="ros-guide">
+                <p>Tick symptoms that are present. An unchecked box means <strong>not recorded</strong>, not necessarily absent.</p>
+                <p>For key symptoms, select <strong>Not asked / No / Yes</strong>. Add any details in the notes for each system.</p>
             </div>
+            <div id="systemicReviewGroups" class="ros-grid"></div>
         </div>
 
         <div class="section-card">
@@ -477,20 +495,6 @@
             </div>
         </div>
 
-        <div class="section-card" id="entHistorySection">
-            <h2 class="section-title">ENT History</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <label class="checkbox-label"><input type="checkbox" data-symptom="Otalgia"> Otalgia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Otorrhea"> Otorrhea</label><label class="checkbox-label"><input type="checkbox" data-symptom="Hearing loss"> Hearing loss</label><label class="checkbox-label"><input type="checkbox" data-symptom="Tinnitus"> Tinnitus</label><label class="checkbox-label"><input type="checkbox" data-symptom="Vertigo"> Vertigo</label><label class="checkbox-label"><input type="checkbox" data-symptom="Epistaxis"> Epistaxis</label><label class="checkbox-label"><input type="checkbox" data-symptom="Rhinorrhea"> Rhinorrhea</label><label class="checkbox-label"><input type="checkbox" data-symptom="Anosmia/Cacosmia"> Anosmia/Cacosmia</label>
-            </div>
-        </div>
-        
-        <div class="section-card" id="visualHistorySection">
-            <h2 class="section-title">Visual History</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <label class="checkbox-label"><input type="checkbox" data-symptom="Ocular pain"> Ocular pain</label><label class="checkbox-label"><input type="checkbox" data-symptom="Red eye"> Red eye</label><label class="checkbox-label"><input type="checkbox" data-symptom="Visual loss"> Visual loss</label><label class="checkbox-label"><input type="checkbox" data-symptom="Blurred vision"> Blurred vision</label><label class="checkbox-label"><input type="checkbox" data-symptom="Diplopia"> Diplopia</label><label class="checkbox-label"><input type="checkbox" data-symptom="Flashes and floaters"> Flashes and floaters</label><label class="checkbox-label"><input type="checkbox" data-symptom="Haloes"> Haloes</label><label class="checkbox-label"><input type="checkbox" data-symptom="Oscillopsia"> Oscillopsia</label>
-            </div>
-        </div>
-        
         <div class="mt-8 flex justify-between gap-4">
             <button id="backToDashboardButton" class="btn btn-secondary">Back to Dashboard</button>
             <button id="nextButton" class="btn btn-primary">Next: Physical Examination</button>
@@ -503,6 +507,7 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { createPatientAutosave, loadPatientSession } from "./assets/patient-autosave.js";
+        import { mountSystemicReview } from "./assets/systemic-review.js";
 
         // Global variables
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -524,6 +529,7 @@
         const patientDataSessionKey = 'currentPatientRecord';
         const patientOwnerSessionKey = 'currentPatientRecordOwner';
         let clinicalRecordReady = false, autosave = null;
+        let systemicReviewController = null;
                 const updateGpa = () => {
             let para = 0;
             let abortions = 0;
@@ -553,6 +559,7 @@
 
         // --- UI LOGIC (Original Script) ---
         document.addEventListener('DOMContentLoaded', function () {
+            systemicReviewController=mountSystemicReview(document.getElementById('systemicReviewGroups'));
             const createTomSelect = (selector, options) => {
                 if (!selector) return null;
                 const ts = new TomSelect(selector, { create: true, persist: false, ...options });
@@ -1477,7 +1484,7 @@ if (menopausalSection) {
             },
             chiefComplaint: { complaint: document.getElementById('chiefComplaint').value, duration: document.getElementById('complaintDuration').value, },
             hpi: document.getElementById('hpi').value,
-            systemicReview: Array.from(document.querySelectorAll('#systemicReviewSection input[type="checkbox"]:checked')).map(cb => cb.dataset.symptom),
+            ...systemicReviewController.collect(),
             pastMedical: Array.from(document.querySelectorAll('#diseaseList .dynamic-entry')).map(e => ({ disease: getTomSelectValue(`#${e.id} .disease-select`), diagnosisDate: e.querySelector('.diagnosis-date').value, control: e.querySelector('.disease-control').value, methodOfControl: e.querySelector('.method-of-control').value })),
             pastSurgical: Array.from(document.querySelectorAll('#surgeryList .dynamic-entry')).map(e => ({ surgery: getTomSelectValue(`#${e.id} .surgery-select`), date: e.querySelector('.surgery-date').value, complications: e.querySelector('.surgery-complications').value, transfusion: e.querySelector('.transfusion-needed').value, postOpComplications: getTomSelectValues(e.querySelector('.post-op-complications')), bloodComponents: Array.from(e.querySelectorAll(`#${e.id} .pints-container .blood-pint`)).map(pintInput => ({ name: pintInput.dataset.component, pints: pintInput.value })) })),
             drugHistory: Array.from(document.querySelectorAll('#drugList .dynamic-entry')).map(e => ({ name: getTomSelectValue(`#${e.id} .drug-select`), category: e.querySelector('.drug-category-select').value, fields: { 'drug-dose': e.querySelector('.drug-dose')?.value, 'freq-select': getTomSelectValue(`#${e.id} .freq-select`), 'route-select': getTomSelectValue(`#${e.id} .route-select`), 'comp-select': getTomSelectValue(`#${e.id} .comp-select`), 'drug-indication': e.querySelector('.drug-indication')?.value, 'drug-side-effects': e.querySelector('.drug-side-effects')?.value, 'drug-current-use': e.querySelector('.drug-current-use')?.value, 'drug-abuse-freq': e.querySelector('.drug-abuse-freq')?.value, 'route-abuse-select': getTomSelectValues(e.querySelector('.route-abuse-select')), 'drug-needle-sharing': e.querySelector('.drug-needle-sharing')?.value, 'drug-rehab': e.querySelector('.drug-rehab')?.value, 'drug-dependency-symptoms': e.querySelector('.drug-dependency-symptoms')?.value, 'drug-allergy-severity': e.querySelector('.drug-allergy-severity')?.value, } })),
@@ -1595,8 +1602,6 @@ if (menopausalSection) {
                 femaleDysfunction: getCheckedValues('#femaleDysfunctionTypes input:checked'), 
                 abuseHistory: document.getElementById('abuseHistory').value, 
             },
-            ent: Array.from(document.querySelectorAll('#entHistorySection input:checked')).map(cb => cb.dataset.symptom),
-            visual: Array.from(document.querySelectorAll('#visualHistorySection input:checked')).map(cb => cb.dataset.symptom),
         };
     } catch (error) {
         console.error("Error gathering form data:", error);
@@ -1648,7 +1653,7 @@ if (menopausalSection) {
 
             setVal('chiefComplaint', data.chiefComplaint?.complaint); setVal('complaintDuration', data.chiefComplaint?.duration); setVal('hpi', data.hpi);
             
-            setChecked('#systemicReviewSection input', data.systemicReview); setChecked('#entHistorySection input', data.ent); setChecked('#visualHistorySection input', data.visual);
+            systemicReviewController.restore(data);
 
             if (data.pastMedical) data.pastMedical.forEach(item => window.addDynamicEntry('diseaseList', 'disease', item));
             if (data.pastSurgical) data.pastSurgical.forEach(item => window.addDynamicEntry('surgeryList', 'surgery', item));
