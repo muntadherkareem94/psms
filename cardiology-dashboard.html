@@ -397,7 +397,7 @@
         <div class="modal-content max-w-lg">
             <button id="closeAddPatientModal" type="button" class="close-modal-button" aria-label="Cancel">&times;</button>
             <h3 id="addPatientTitle" class="text-2xl font-bold text-gray-800 mb-2">Add New Patient</h3>
-            <p class="text-sm text-gray-600 mb-5">Only the patient name is required. The record is saved immediately; all other details can be completed later.</p>
+            <p class="text-sm text-gray-600 mb-5">Only the patient name is required. The record is saved immediately; further clinical details are auto-saved as you enter them.</p>
             <form id="addPatientForm">
                 <div class="form-group">
                     <label for="newPatientName">Patient Name *</label>
@@ -669,7 +669,7 @@
         const institutionTypes = { 'labs': { collection: 'labs', nameField: 'businessName', displayName: 'Laboratory' }, 'radiology_clinics': { collection: 'radiology_clinics', nameField: 'businessName', displayName: 'Radiology Clinic' }, 'echocardiography_clinics': { collection: 'echocardiography_clinics', nameField: 'businessName', displayName: 'Echocardiography Clinic' }, 'pharmacies': { collection: 'pharmacies', nameField: 'businessName', displayName: 'Pharmacy' }, 'nurse_clinics': { collection: 'nurse_clinics', nameField: 'businessName', displayName: 'Nurse Clinic' }, 'neurophysiology_clinics': { collection: 'neurophysiology_clinics', nameField: 'businessName', displayName: 'Neurophysiology Clinic' }, 'optometry_clinics': { collection: 'optometry_clinics', nameField: 'businessName', displayName: 'Optometry Clinic' }, 'ent_nurse_clinics': { collection: 'ent_nurse_clinics', nameField: 'businessName', displayName: 'ENT Nurse Clinic' }, 'midwife_clinics': { collection: 'midwife_clinics', nameField: 'businessName', displayName: 'Midwife Clinic' }, 'cast_room_nurse_clinics': { collection: 'cast_room_nurse_clinics', nameField: 'businessName', displayName: 'Cast Room Nurse Clinic' }, 'audiometry_clinics': { collection: 'audiometry_clinics', nameField: 'businessName', displayName: 'Audiometry Clinic' }, };
 
         function showMessage(message, isError) { dom.messageBox.textContent = message; dom.messageBox.style.display = 'block'; dom.messageBox.className = `p-4 rounded-md text-center ${isError ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`; if (!isError) setTimeout(() => { dom.messageBox.style.display = 'none'; }, 5000); }
-        async function handleLogout() { try { if (auth && auth.currentUser) await signOut(auth); sessionStorage.removeItem('currentPatientRecord'); sessionStorage.removeItem('currentPatientRecordOwner'); window.location.href = 'index.html'; } catch (error) { showMessage("Failed to log out.", true); } }
+        async function handleLogout() { try { if (auth && auth.currentUser) await signOut(auth); sessionStorage.removeItem('currentPatientRecord'); sessionStorage.removeItem('currentPatientRecordOwner'); sessionStorage.removeItem('psmsAutosaveContextV1'); window.location.href = 'index.html'; } catch (error) { showMessage("Failed to log out.", true); } }
         function redirectToLoginWithError(message) { sessionStorage.setItem('loginErrorMessage', message); window.location.href = 'index.html'; }
 
         function canRegisterPatient() {
@@ -739,7 +739,7 @@
                 });
                 if (!canRegisterPatient() || registrationDoctorUid !== owner) return;
                 sessionStorage.removeItem('currentPatientRecord');
-                sessionStorage.removeItem('currentPatientRecordOwner');
+                sessionStorage.removeItem('currentPatientRecordOwner'); sessionStorage.removeItem('psmsAutosaveContextV1');
                 setRegistrationBusy(false);
                 closeAddPatientModal();
                 if (openHistory) {

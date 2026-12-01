@@ -115,7 +115,7 @@
         <p id="exportStatus" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
         <p class="text-xs text-gray-500 mt-2">For ChatGPT: download the complete case PDF (text + every report), then attach it in the chat. Direct demographic identifiers are omitted; free text and report images may still identify the patient. Review before sharing. Export PDF / Print remains available for the full clinical card with identifiers.</p>
         <div id="draftNotice" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900 p-3" hidden>
-            <strong>Draft review:</strong> Review the clinical findings before proceeding to investigations. Your progress is held in this patient session; submit the final record from Treatment to save it.
+            <strong>Record in progress:</strong> Your entries have been saved to the patient record. Review the findings before proceeding; you can return to the dashboard and continue later.
         </div>
     </header>
     <main id="print-area">
@@ -150,6 +150,7 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { renderPatientHeader, renderClinicalSections } from "./assets/clinical-summary.js";
+        import { loadPatientSession, clearPatientSession } from "./assets/patient-autosave.js";
         import { copyReportImage } from "./assets/previous-investigations.js";
         import { collectCaseReports, copyCompleteCase } from "./assets/case-clipboard.js";
 
@@ -225,12 +226,14 @@
         }
         function show(record, uid) {
             container.innerHTML = renderPatientHeader(record,'Clinical Summary') +
-                '<p class="text-sm text-gray-500 text-center">'+(draftMode ? 'DRAFT · ' : '')+'Clinical Summary · History, Physical Examination and Previous Investigations</p>' +
+                '<p class="text-sm text-gray-500 text-center">'+(draftMode ? (record.lastUpdated?'IN PROGRESS · SAVED · ':'IN PROGRESS · ') : '')+'Clinical Summary · History, Physical Examination and Previous Investigations</p>' +
                 renderClinicalSections(record,{copyImages:true}) +
                 '<p class="text-xs text-gray-500 mt-4">Based on recorded form values. Verify findings before clinical use.</p>';
             loadedUser = uid;
             loadedRecord = record;
             draftNotice.hidden = !draftMode;
+            if(draftMode&&!record.lastUpdated)draftNotice.textContent='Older unsaved record. Return to the previous page and save the patient before leaving.';
+            else if(draftMode)draftNotice.textContent='Record in progress: Your entries have been saved to the patient record. You can return to the dashboard and continue later.';
             printButton.disabled = false;
             copyButton.disabled = false;
             casePdfButton.disabled = casePdfBusy;
@@ -240,9 +243,7 @@
         }
         document.getElementById('dashboardButton').addEventListener('click', () => {
             if (draftMode && auth?.currentUser?.uid && draftFor(auth.currentUser.uid)) {
-                if (!confirm('Exit this patient session? Unsaved changes will be lost.')) return;
-                sessionStorage.removeItem(sessionKey);
-                sessionStorage.removeItem(ownerKey);
+                clearPatientSession();
             }
             location.href = 'cardiology-dashboard.html';
         });
@@ -419,8 +420,7 @@
                     }
                     let record;
                     if (draftMode) {
-                        record = draftFor(user.uid);
-                        if (!record) { fail('Patient draft is missing or belongs to a different session. Return to the dashboard.'); return; }
+                        record = await loadPatientSession({db,auth,appId,uid:user.uid,patientId});
                     } else {
                         const snap = await getDocFromServer(doc(db,`artifacts/${appId}/doctors/${user.uid}/patients`,patientId));
                         if (!snap.exists()) { fail('Patient record not found.'); return; }

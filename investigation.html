@@ -258,7 +258,8 @@
         // Firebase imports for communication with the backend
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, collection, query, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDocFromServer, collection, query, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createPatientAutosave, loadPatientSession, encodePatientFile } from "./assets/patient-autosave.js";
         
         // --- Global Configuration & Variables ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -276,7 +277,7 @@
         let doctorUserId = null, doctorName = null, fromDashboard = null, patientId = null;
         let linkedInstitutions = [];
         const patientDataSessionKey = 'currentPatientRecord';
-        let clinicalRecordReady = false;
+        let clinicalRecordReady = false, autosave=null;
         let tempAttachedFiles = {}; 
         let currentAttachContext = null; // Stores info about which attach button was clicked
 
@@ -381,6 +382,7 @@ function configureAttachModal(sectionId = null) {
 
         // --- Initialization & Event Listeners ---
         document.addEventListener('DOMContentLoaded', function () {
+            document.querySelector('.max-w-7xl').inert=true;
             initializeFirebase();
             populateAllTests();
             initializeAllTomSelects();
@@ -393,15 +395,22 @@ function configureAttachModal(sectionId = null) {
                 db = getFirestore(app); 
                 auth = getAuth(app);
                 onAuthStateChanged(auth, async (user) => {
+                    autosave?.dispose();autosave=null;clinicalRecordReady=false;
+                    document.querySelector('.max-w-7xl').inert=true;
                     if (user) { 
                         doctorUserId = user.uid; 
                         try {
                             await loadDoctorData();
+                            if(auth.currentUser?.uid!==user.uid)return;
+                            await loadPatientSession({db,auth,appId,uid:doctorUserId,patientId});
                             await loadInitialDataFromSession();
+                            autosave=await createPatientAutosave({db,auth,appId,uid:doctorUserId,patientId,section:'investigation',read:collectInvestigation});
                             clinicalRecordReady = true;
+                            document.querySelector('.max-w-7xl').inert=false;
                         } catch (error) {
                             alert('The patient session could not be verified. Return to the dashboard.');
                             clinicalRecordReady = false;
+                            document.querySelector('.max-w-7xl').inert=false;
                         }
                     } else { 
                         window.location.href = 'index.html'; 
@@ -541,9 +550,9 @@ function setupEventListeners() {
     document.getElementById('nextButton').addEventListener('click', () => {
         const specialtyTreatmentMap = { 'cardiology-dashboard.html': 'cardiologytreatment.html' };
         const destination = specialtyTreatmentMap[fromDashboard] || 'treatment.html';
-        saveAndProceed(`${destination}?from=${fromDashboard}&patientId=${patientId}`);
+        saveAndProceed(`${destination}?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}`,true);
     });
-    document.getElementById('backToDashboardButton').addEventListener('click', () => { if (confirm("Are you sure? Unsaved changes will be lost.")) { sessionStorage.removeItem(patientDataSessionKey); sessionStorage.removeItem('currentPatientRecordOwner'); window.location.href = fromDashboard; } });
+    document.getElementById('backToDashboardButton').addEventListener('click', () => { if(autosave)saveAndProceed(fromDashboard,false,true);else location.href=fromDashboard; });
     
     // Dynamic Selects
     document.querySelectorAll('.lab-test-select').forEach(select => select.addEventListener('change', handleLabSelectionChange));
@@ -621,6 +630,7 @@ function setupEventListeners() {
             tempAttachedFiles[sectionId].push(newFile); 
             
             rerenderFileList(sectionId);
+            autosave?.schedule();
             attachModal.classList.remove('active');
         };
         fileInput.click();
@@ -653,7 +663,7 @@ function setupEventListeners() {
 
         async function loadDoctorData() {
             const docRef = doc(db, `artifacts/${appId}/public/data/doctors`, doctorUserId);
-            const docSnap = await getDoc(docRef);
+            const docSnap = await getDocFromServer(docRef);
             if (!docSnap.exists() || docSnap.data().role !== 'doctor' || docSnap.data().deactivated || docSnap.data().speciality !== 'Cardiology') throw new Error('Doctor access denied');
             if (docSnap.exists()) { 
                 const data = docSnap.data(); 
@@ -694,7 +704,7 @@ function setupEventListeners() {
                 if (sectionEl) {
                     const select = sectionEl.querySelector('.lab-test-select');
                     if (select && select.tomselect) {
-                        select.tomselect.setValue(data.labTests[sectionName].tests);
+                        select.tomselect.setValue(data.labTests[sectionName].tests||[]);
                         select.dispatchEvent(new Event('change'));
                     }
                     const notes = sectionEl.querySelector('.clinical-notes-container textarea');
@@ -703,16 +713,13 @@ function setupEventListeners() {
             }
             
             const imagingModalitySelect = document.getElementById('imagingModality').tomselect;
-            imagingModalitySelect.setValue(data.imaging.modality);
-            
-            setTimeout(() => {
-                const imagingRegionSelect = document.getElementById('imagingRegion').tomselect;
-                if(data.imaging.region) imagingRegionSelect.setValue(data.imaging.region);
-                setTimeout(() => {
-                    const imagingViewSelect = document.getElementById('imagingView').tomselect;
-                    if(data.imaging.view) imagingViewSelect.setValue(data.imaging.view);
-                }, 50);
-            }, 50);
+            if(data.imaging?.modality) {
+                imagingModalitySelect.setValue(data.imaging.modality);
+                handleImagingModalityChange();
+                if(data.imaging.region) document.getElementById('imagingRegion').tomselect.setValue(data.imaging.region);
+                handleImagingRegionChange();
+                if(data.imaging.view) document.getElementById('imagingView').tomselect.setValue(data.imaging.view);
+            }
 
             for (const sectionName in data.specialtyTests) {
                 const sectionEl = document.querySelector(`[data-specialty-section="${sectionName}"]`);
@@ -725,6 +732,8 @@ function setupEventListeners() {
             }
             
             document.getElementById('generalInvestigationNotes').value = data.generalNotes || '';
+            document.querySelector('.general-hematology-notes textarea').value=data.generalHemNotes||'';
+            document.querySelector('.general-histopathology-notes textarea').value=data.generalHistoNotes||'';
             
             for (const sectionId in tempAttachedFiles) {
                 rerenderFileList(sectionId);
@@ -797,7 +806,7 @@ function setupEventListeners() {
             fileItem.dataset.sectionId = sectionId;
             fileItem.dataset.fileIndex = fileIndex;
             fileItem.innerHTML = `
-                <span class="truncate w-3/5">${fileName}</span>
+                <span class="truncate w-3/5"></span>
                 <span class="text-gray-500 text-sm">${(fileSize / 1024).toFixed(1)} KB</span>
                 <div class="flex items-center gap-2">
                     <button type="button" class="file-action-btn view-file-btn" title="View file">
@@ -808,6 +817,7 @@ function setupEventListeners() {
                     </button>
                 </div>
             `;
+            fileItem.querySelector('.truncate').textContent=fileName;
             fileListDiv.appendChild(fileItem);
             fileItem.querySelector('.view-file-btn').addEventListener('click', handleViewFile);
             fileItem.querySelector('.delete-file-btn').addEventListener('click', handleDeleteFile);
@@ -967,40 +977,17 @@ function setupEventListeners() {
             });
         }
 
-        async function saveAndProceed(destination) {
-            if (!clinicalRecordReady || auth?.currentUser?.uid !== doctorUserId || sessionStorage.getItem('currentPatientRecordOwner') !== doctorUserId) { alert('Patient session not ready. Return to the dashboard and retry.'); return; }
-            const draft = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-            if (draft.patientId !== patientId) { alert('Patient context changed.'); return; }
-            document.getElementById('nextButton').disabled = true;
-            document.getElementById('nextButton').textContent = 'Saving...';
-
-            let fullPatientRecord = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-            if (typeof fullPatientRecord.investigation === 'string' && fullPatientRecord.investigation && !fullPatientRecord.legacyInvestigationText) fullPatientRecord.legacyInvestigationText = fullPatientRecord.investigation;
-            if (!fullPatientRecord.investigation || typeof fullPatientRecord.investigation !== 'object') fullPatientRecord.investigation = {};
-            
-            const investigationFormData = getInvestigationDataFromForm();
-            fullPatientRecord.investigation = { ...fullPatientRecord.investigation, ...investigationFormData };
-            
-            fullPatientRecord.investigation.uploadedFiles = {};
-
-            for (const sectionId in tempAttachedFiles) {
-                if (!fullPatientRecord.investigation.uploadedFiles[sectionId]) {
-                    fullPatientRecord.investigation.uploadedFiles[sectionId] = [];
-                }
-                for (const file of tempAttachedFiles[sectionId]) {
-                    const base64Data = await fileToBase64(file);
-                    fullPatientRecord.investigation.uploadedFiles[sectionId].push({ 
-                        name: file.name, 
-                        type: file.type,
-                        size: file.size,
-                        data: base64Data 
-                    });
-                }
+        async function collectInvestigation() {
+            const data=getInvestigationDataFromForm();
+            data.uploadedFiles={};
+            for(const [sectionId,files] of Object.entries(tempAttachedFiles)) {
+                data.uploadedFiles[sectionId]=await Promise.all(files.map(encodePatientFile));
             }
-
-            sessionStorage.setItem(patientDataSessionKey, JSON.stringify(fullPatientRecord));
-            
-            window.location.href = destination;
+            return data;
+        }
+        function saveAndProceed(destination,complete=false,clear=false) {
+            if(!clinicalRecordReady||!autosave){alert('Patient record not ready. Return to the dashboard and retry.');return;}
+            void autosave.go(destination,{complete,clear});
         }
 
         function getInvestigationDataFromForm() {

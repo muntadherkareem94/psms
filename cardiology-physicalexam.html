@@ -1326,12 +1326,28 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createPatientAutosave, loadPatientSession } from "./assets/patient-autosave.js";
+        const appId=typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyDMIZubC87_z2tCnURoqQIJjCWPPdWFdnk",
+            authDomain: "pcms-e1162.firebaseapp.com",
+            projectId: "pcms-e1162",
+            storageBucket: "pcms-e1162.firebasestorage.app",
+            messagingSenderId: "383068543378",
+            appId: "1:383068543378:web:00c7d2bf95f9ded63a494b",
+            measurementId: "G-4C1P3GB6PP"
+        };
         document.addEventListener('DOMContentLoaded', function () {
             const urlParams = new URLSearchParams(window.location.search);
             const fromDashboard = urlParams.get('from');
             const patientId = urlParams.get('patientId');
-            const patientDataSessionKey = 'currentPatientRecord';
+            const formRoot=document.querySelector('.max-w-7xl');
+            formRoot.inert=true;
+            let autosave=null;
             const multiSelectUpdaters = {};
             const NOT_EXAMINED = 'Not examined';
             const sectionNoteFields = Array.from(document.querySelectorAll('[data-section-note]'));
@@ -1600,7 +1616,7 @@
                 };
                 
                 const gs = examData.generalSurvey || {};
-                setVal('appearance', gs.appearance || NOT_EXAMINED);
+                setVal('appearance', gs.appearance);
                 const savedGcs = gs.gcs;
                 const components = ['eyes', 'verbal', 'motor'];
                 const blankGcs = components.every(key => ['', '0'].includes(String(savedGcs?.[key] ?? '')));
@@ -1611,16 +1627,16 @@
                     // Show the requested preset for clinician review. Do not change
                     // previously saved assessments or a deliberately unexamined GCS.
                     presetNormalGcs();
-                } else {
-                    setVal('gcsEyes', savedGcs?.eyes || '0');
-                    setVal('gcsVerbal', savedGcs?.verbal || '0');
-                    setVal('gcsMotor', savedGcs?.motor || '0');
+                } else if(savedGcs) {
+                    setVal('gcsEyes', savedGcs.eyes);
+                    setVal('gcsVerbal', savedGcs.verbal);
+                    setVal('gcsMotor', savedGcs.motor);
                     calculateGcs();
                 }
                 setVal('bodyHabitus', gs.bodyHabitus);
-                setVal('handshakeEnquiry', gs.handshakeEnquiry || NOT_EXAMINED);
-                setVal('bedsideEquipments', gs.bedsideEquipments || NOT_EXAMINED);
-                setVal('facialExpression', gs.facialExpression || NOT_EXAMINED);
+                setVal('handshakeEnquiry', gs.handshakeEnquiry);
+                setVal('bedsideEquipments', gs.bedsideEquipments);
+                setVal('facialExpression', gs.facialExpression);
                 setVal('generalObservations', gs.observations);
 
                 const vitals = examData.vitals || {};
@@ -1670,44 +1686,39 @@
                 setVal('tracheaPosition', respBrief.tracheaPosition); setVal('chestExpansion', respBrief.chestExpansion); setVal('respiratoryAuscultationNotes', respBrief.auscultationNotes);
             }
 
-            function saveAndProceed(destination) {
-                const examData = getExamDataFromForm();
-                let fullPatientRecord = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-                if (fullPatientRecord.patientId !== patientId || !sessionStorage.getItem('currentPatientRecordOwner')) { alert('Patient context changed. Return to the dashboard.'); return; }
-                // Preserve unrelated or future examination properties on an existing patient.
-                const previousExam = fullPatientRecord.examination;
-                fullPatientRecord.examination = { ...(previousExam && typeof previousExam === 'object' && !Array.isArray(previousExam) ? previousExam : {}), ...examData, sectionNotes: { ...(previousExam?.sectionNotes || {}), ...examData.sectionNotes } };
-                sessionStorage.setItem(patientDataSessionKey, JSON.stringify(fullPatientRecord));
-                window.location.href = destination;
+            function saveAndProceed(destination,complete=false,clear=false) {
+                if(!autosave){alert('Patient record is not ready. Please return to the dashboard.');return;}
+                void autosave.go(destination,{complete,clear});
             }
-
-            if (!patientId || fromDashboard !== 'cardiology-dashboard.html' || !sessionStorage.getItem('currentPatientRecordOwner')) {
-                document.querySelector('.max-w-7xl').innerHTML = `<div class="section-card text-center"><h2 class="text-2xl font-bold text-red-600">Error: Missing Information</h2><p class="mt-4 text-gray-700">Patient ID or return dashboard not specified. Please go back to the dashboard and select a patient.</p></div>`;
-                return;
+            if(!patientId || patientId.includes('/') || fromDashboard!=='cardiology-dashboard.html') {
+                formRoot.textContent='Invalid patient context. Return to the dashboard and select a patient.';
+                formRoot.inert=false;return;
             }
-
-            const sessionData = sessionStorage.getItem(patientDataSessionKey);
-            if (sessionData) {
-                const fullRecord = JSON.parse(sessionData);
-                if (fullRecord.patientId !== patientId) { alert('Patient context changed. Return to the dashboard.'); window.location.replace('cardiology-dashboard.html'); return; }
-                if (fullRecord.examination) {
-                    setExamDataToForm(fullRecord.examination);
-                }
-            }
-
             document.getElementById('backToHistoryButton').addEventListener('click', () => {
-                saveAndProceed(`history-page.html?from=${fromDashboard}&patientId=${patientId}`);
+                saveAndProceed(`history-page.html?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}`);
             });
             document.getElementById('nextButton').addEventListener('click', () => {
-                saveAndProceed(`previous-investigations.html?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}&mode=draft`);
+                saveAndProceed(`previous-investigations.html?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}&mode=draft`,true);
             });
             document.getElementById('backToDashboardButton').addEventListener('click', () => {
-                const confirmExit = confirm("Are you sure you want to exit? All unsaved progress for this patient will be lost.");
-                if (confirmExit) {
-                    sessionStorage.removeItem(patientDataSessionKey);
-                    sessionStorage.removeItem('currentPatientRecordOwner');
-                    window.location.href = fromDashboard;
-                }
+                if(autosave)saveAndProceed(fromDashboard,false,true);
+                else location.href=fromDashboard;
+            });
+            const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+            onAuthStateChanged(auth,async user=>{
+                autosave?.dispose();autosave=null;formRoot.inert=true;
+                if(!user){location.replace('index.html');return;}
+                try{
+                    const profile=await getDocFromServer(doc(db,`artifacts/${appId}/public/data/doctors`,user.uid));
+                    const doctor=profile.exists()?profile.data():null;
+                    if(auth.currentUser?.uid!==user.uid)return;
+                    if(!doctor||doctor.deactivated||doctor.role!=='doctor'||doctor.speciality!=='Cardiology'){location.replace('index.html');return;}
+                    const record=await loadPatientSession({db,auth,appId,uid:user.uid,patientId});
+                    if(record.examination && typeof record.examination==='object')setExamDataToForm(record.examination);
+                    calculateGcs();toggleLocalLapGroup();toggleMurmurDetails();
+                    autosave=await createPatientAutosave({db,auth,appId,uid:user.uid,patientId,section:'examination',read:getExamDataFromForm});
+                    formRoot.inert=false;
+                }catch(error){formRoot.inert=false;alert('Unable to load the patient securely. Return to the dashboard and retry.');}
             });
 
             calculateGcs();

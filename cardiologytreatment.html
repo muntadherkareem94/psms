@@ -77,7 +77,7 @@
 
         <div class="mt-8 flex flex-col sm:flex-row justify-between gap-4">
             <button id="backButton" class="btn btn-secondary">Back to Investigation</button>
-            <button id="submitButton" class="btn btn-primary">Submit and Save to Record</button>
+            <button id="submitButton" class="btn btn-primary">Finish &amp; Return to Dashboard</button>
         </div>
         <div class="mt-4 flex justify-center">
              <button id="backToDashboardButton" class="btn btn-secondary">Back to Dashboard</button>
@@ -103,7 +103,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, addDoc, updateDoc, collection, serverTimestamp, query, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDocFromServer, collection, query, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createPatientAutosave, loadPatientSession, encodePatientFile } from "./assets/patient-autosave.js";
 
         // --- Global Config & Variables ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -120,7 +121,7 @@
         let app, db, auth, doctorUserId, fromDashboard, patientId;
         let linkedInstitutions = [];
         const patientDataSessionKey = 'currentPatientRecord';
-        let clinicalRecordReady = false;
+        let clinicalRecordReady = false, autosave=null;
         let tempInterventionFiles = {};
 
         // --- DOM Elements ---
@@ -192,9 +193,9 @@
             const drugSelect = createTomSelect(entry.querySelector('.drug-name-select'), { create: true, options: fdaApprovedDrugs.map(d => ({value: d, text: d})) });
             const freqSelect = createTomSelect(entry.querySelector('.drug-freq-select'), { create: true, options: ['OD', 'BID', 'TID', 'QID', 'qHS', 'PRN'].map(f => ({value: f, text: f})) });
 
-            if (data.name) drugSelect.setValue(data.name);
+            if (data.name) {if(!drugSelect.options[data.name])drugSelect.addOption({value:data.name,text:data.name});drugSelect.setValue(data.name);}
             if (data.dose) entry.querySelector('.drug-dose').value = data.dose;
-            if (data.frequency) freqSelect.setValue(data.frequency);
+            if (data.frequency) {if(!freqSelect.options[data.frequency])freqSelect.addOption({value:data.frequency,text:data.frequency});freqSelect.setValue(data.frequency);}
 
             entry.querySelector('.remove-btn').addEventListener('click', () => entry.remove());
             drugSelect.on('change', (value) => toggleNurseOrderSection(value, entry));
@@ -203,7 +204,7 @@
 
         function addInterventionEntry(data = {}) {
             const list = document.getElementById('interventionList');
-            const entryId = `intervention-${Date.now()}`;
+            const entryId = `intervention-${crypto.randomUUID()}`;
             const entry = document.createElement('div');
             entry.className = 'dynamic-entry';
             entry.id = entryId;
@@ -227,6 +228,10 @@
             if (data.name) {
                 interventionSelect.setValue(data.name);
                 renderInterventionOptions(entry, data.name, data.options);
+            }
+            if(Array.isArray(data.reports)) {
+                tempInterventionFiles[entryId]=data.reports.filter(report=>typeof report?.data==='string');
+                renderInterventionFileList(entryId);
             }
             entry.querySelector('.remove-btn').addEventListener('click', () => entry.remove());
             entry.querySelector('.attach-report-btn').addEventListener('click', () => {
@@ -257,6 +262,7 @@
             }
             tempInterventionFiles[entryId].push(...Array.from(event.target.files));
             renderInterventionFileList(entryId);
+            autosave?.schedule();
         }
 
         function renderInterventionFileList(entryId) {
@@ -268,7 +274,10 @@
             files.forEach((file, index) => {
                 const fileItem = document.createElement('div');
                 fileItem.className = 'file-item';
-                fileItem.innerHTML = `<span>${file.name}</span><button class="delete-intervention-file-btn text-red-500" data-entry-id="${entryId}" data-file-index="${index}">&times;</button>`;
+                const name=document.createElement('span');name.textContent=file.name;
+                fileItem.append(name);
+                const remove=document.createElement('button');remove.className='delete-intervention-file-btn text-red-500';remove.textContent='×';remove.dataset.entryId=entryId;remove.dataset.fileIndex=index;
+                fileItem.append(remove);
                 fileListDiv.appendChild(fileItem);
             });
             document.querySelectorAll('.delete-intervention-file-btn').forEach(btn => btn.addEventListener('click', deleteInterventionFile));
@@ -312,15 +321,7 @@
                 };
 
                 const files = tempInterventionFiles[entryId] || [];
-                for (const file of files) {
-                    const base64Data = await fileToBase64(file);
-                    interventionData.reports.push({
-                        name: file.name,
-                        type: file.type,
-                        size: file.size,
-                        data: base64Data
-                    });
-                }
+                interventionData.reports=await Promise.all(files.map(encodePatientFile));
                 interventions.push(interventionData);
             }
 
@@ -338,56 +339,16 @@
             document.getElementById('finalDiagnosis').value = data.diagnosis || '';
             if (data.pharmacological) data.pharmacological.forEach(addDrugEntry);
             if (data.interventions) data.interventions.forEach(addInterventionEntry);
-            if (data.instructions) document.getElementById('medicalInstructions').tomselect.setValue(data.instructions);
+            if (data.instructions) {
+                const select=document.getElementById('medicalInstructions').tomselect;
+                for(const value of Array.isArray(data.instructions)?data.instructions:[data.instructions])if(value&&!select.options[value])select.addOption({value,text:value});
+                select.setValue(data.instructions);
+            }
         }
 
-        async function finalSubmit() {
-            submitButton.disabled = true;
-            submitButton.textContent = 'Saving...';
-
-            if (!clinicalRecordReady || !doctorUserId || !patientId || auth?.currentUser?.uid !== doctorUserId || sessionStorage.getItem('currentPatientRecordOwner') !== doctorUserId) {
-                showMessage("Authentication or Patient ID error. Cannot save.", true);
-                submitButton.disabled = false; submitButton.textContent = 'Submit and Save to Record';
-                return;
-            }
-
-            const treatmentData = await getTreatmentDataFromForm();
-            let fullPatientRecord = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-            if (fullPatientRecord.patientId !== patientId) { showMessage('Patient context changed. Return to the dashboard.', true); submitButton.disabled = false; submitButton.textContent = 'Submit and Save to Record'; return; }
-            if (typeof fullPatientRecord.treatment === 'string' && fullPatientRecord.treatment && !fullPatientRecord.legacyTreatmentText) fullPatientRecord.legacyTreatmentText = fullPatientRecord.treatment;
-            fullPatientRecord.treatment = treatmentData;
-
-            const finalRecord = { ...fullPatientRecord, lastUpdated: serverTimestamp() };
-            delete finalRecord.patientId; 
-            // Previous investigation images are stored in this document. Check the
-            // complete record, including new investigation/treatment uploads, before saving.
-            if (Array.isArray(finalRecord.previousInvestigations) && finalRecord.previousInvestigations.length &&
-                new TextEncoder().encode(JSON.stringify(finalRecord)).length > 900000) {
-                showMessage('This record is too large to save safely. Go back and remove some report images or replace them with written results.', true);
-                submitButton.disabled = false; submitButton.textContent = 'Submit and Save to Record';
-                return;
-            }
-
-
-            try {
-                if (patientId.startsWith('new_')) {
-                    const patientsCollectionRef = collection(db, `artifacts/${appId}/doctors/${doctorUserId}/patients`);
-                    const docRef = await addDoc(patientsCollectionRef, finalRecord);
-                    console.log("New patient created with ID: ", docRef.id);
-                } else {
-                    const patientDocRef = doc(db, `artifacts/${appId}/doctors/${doctorUserId}/patients`, patientId);
-                    await updateDoc(patientDocRef, finalRecord);
-                    console.log("Patient record updated for ID: ", patientId);
-                }
-                showMessage("Patient record saved successfully!", false);
-                sessionStorage.removeItem(patientDataSessionKey);
-                sessionStorage.removeItem('currentPatientRecordOwner');
-                setTimeout(() => { window.location.href = fromDashboard; }, 1500);
-            } catch (error) {
-                console.error("Error saving patient record to Firestore: ", error);
-                showMessage("Failed to save patient record. See console for details.", true);
-                submitButton.disabled = false; submitButton.textContent = 'Submit and Save to Record';
-            }
+        function finalSubmit() {
+            if(!clinicalRecordReady||!autosave){showMessage('Patient record is not ready.',true);return;}
+            void autosave.go(fromDashboard,{complete:true,clear:true});
         }
 
         // --- Order Logic ---
@@ -452,6 +413,7 @@
 
         // --- Initialization ---
         document.addEventListener('DOMContentLoaded', async function () {
+            document.querySelector('.max-w-7xl').inert=true;
             const urlParams = new URLSearchParams(window.location.search);
             fromDashboard = urlParams.get('from');
             patientId = urlParams.get('patientId');
@@ -467,21 +429,27 @@
                 db = getFirestore(app);
                 auth = getAuth(app);
                 onAuthStateChanged(auth, async (user) => {
+                    autosave?.dispose();autosave=null;clinicalRecordReady=false;
+                    document.querySelector('.max-w-7xl').inert=true;
                     if (user) {
                         doctorUserId = user.uid;
+                        try {
                         const docRef = doc(db, `artifacts/${appId}/public/data/doctors`, doctorUserId);
-                        const docSnap = await getDoc(docRef);
+                        const docSnap = await getDocFromServer(docRef);
+                        if(auth.currentUser?.uid!==user.uid)return;
                         if (!docSnap.exists() || docSnap.data().role !== 'doctor' || docSnap.data().deactivated || docSnap.data().speciality !== 'Cardiology') {
-                            showMessage('An active cardiology account is required.', true); return;
+                            showMessage('An active cardiology account is required.', true); document.querySelector('.max-w-7xl').inert=false;return;
                         }
                         linkedInstitutions = docSnap.data().linkedInstitutions || [];
-                        const sessionData = sessionStorage.getItem(patientDataSessionKey);
-                        const record = sessionData ? JSON.parse(sessionData) : null;
-                        if (!record || record.patientId !== patientId || sessionStorage.getItem('currentPatientRecordOwner') !== doctorUserId) {
-                            showMessage('Patient context changed. Return to the dashboard.', true); return;
+                            const record=await loadPatientSession({db,auth,appId,uid:doctorUserId,patientId});
+                            if (record.treatment && typeof record.treatment === 'object') setTreatmentDataToForm(record.treatment);
+                            autosave=await createPatientAutosave({db,auth,appId,uid:doctorUserId,patientId,section:'treatment',read:getTreatmentDataFromForm});
+                            clinicalRecordReady=true;
+                            document.querySelector('.max-w-7xl').inert=false;
+                        } catch(error) {
+                            showMessage('Unable to load the patient securely. Return to the dashboard and retry.',true);
+                            document.querySelector('.max-w-7xl').inert=false;
                         }
-                        if (record.treatment && typeof record.treatment === 'object') setTreatmentDataToForm(record.treatment);
-                        clinicalRecordReady = true;
                     } else {
                         window.location.href = 'index.html';
                     }
@@ -498,23 +466,12 @@
                     handleOrder(e.target, 'nurse_clinics');
                 }
             });
-            document.getElementById('backButton').addEventListener('click', async () => {
-                if (!clinicalRecordReady || auth?.currentUser?.uid !== doctorUserId) { showMessage('Patient session not ready.', true); return; }
-                const data = await getTreatmentDataFromForm();
-                let record = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-                if (record.patientId !== patientId || sessionStorage.getItem('currentPatientRecordOwner') !== doctorUserId) { showMessage('Patient context changed.', true); return; }
-                if (typeof record.treatment === 'string' && record.treatment && !record.legacyTreatmentText) record.legacyTreatmentText = record.treatment;
-                record.treatment = data;
-                sessionStorage.setItem(patientDataSessionKey, JSON.stringify(record));
-                window.location.href = `investigation.html?from=${fromDashboard}&patientId=${patientId}`;
+            document.getElementById('backButton').addEventListener('click', () => {
+                if(autosave)void autosave.go(`investigation.html?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}`);
             });
             submitButton.addEventListener('click', finalSubmit);
             document.getElementById('backToDashboardButton').addEventListener('click', () => {
-                 if (confirm("Are you sure you want to exit? All unsaved progress for this patient will be lost.")) {
-                    sessionStorage.removeItem(patientDataSessionKey);
-                sessionStorage.removeItem('currentPatientRecordOwner');
-                    window.location.href = fromDashboard;
-                }
+                if(autosave)void autosave.go(fromDashboard,{clear:true});else location.href=fromDashboard;
             });
             document.querySelectorAll('.close-modal-button').forEach(btn => btn.addEventListener('click', () => btn.closest('.modal-overlay').classList.remove('active')));
         });

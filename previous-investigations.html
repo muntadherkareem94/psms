@@ -34,13 +34,14 @@
             <button type="button" id="backButton" class="previous-button secondary">← Back to Physical Examination</button>
             <button type="button" id="nextButton" class="previous-button primary">Next: Clinical Summary →</button>
         </div>
-        <p class="previous-muted" style="margin-top:12px">Your entries stay in this patient draft. Submit the final record from Treatment to save them permanently.</p>
+        <p class="previous-muted" style="margin-top:12px">Entries and attachments are automatically saved to the patient record. Wait for the green saved status before leaving.</p>
     </section>
 </main>
 <script type="module">
     import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import {getFirestore,doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {createPatientAutosave,loadPatientSession} from './assets/patient-autosave.js';
     import {investigationCategories, normalizePreviousInvestigations, cleanPreviousInvestigations, recordWithPreviousInvestigations, prepareReportImage, maxRecordBytes, maxAttachments, byteSize} from './assets/previous-investigations.js';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
@@ -62,7 +63,7 @@
     const $=id=>document.getElementById(id);
     const workspace=$('workspace'), entriesEl=$('entries'), status=$('status');
     const next=$('nextButton'), back=$('backButton');
-    let auth, db, uid=null, generation=0, entries=[], busy=false, saveTimer=null;
+    let auth, db, uid=null, generation=0, entries=[], busy=false, autosave=null;
     function target(page, draft=false) {
         const query=new URLSearchParams({from:'cardiology-dashboard.html',patientId});
         if(draft) query.set('mode','draft');
@@ -81,7 +82,7 @@
     function valid() {return !!uid&&auth?.currentUser?.uid===uid&&!!getDraft(uid);}
     function message(text,error=false) {status.textContent=text;status.className='previous-status'+(error?' error':'');}
     function fail(text) {
-        clearTimeout(saveTimer);uid=null;busy=false;entries=[];entriesEl.replaceChildren();
+        autosave?.dispose();autosave=null;uid=null;busy=false;entries=[];entriesEl.replaceChildren();
         workspace.hidden=true;$('loading').hidden=false;$('loading').textContent=text;
         $('patientName').textContent='Patient';$('capacity').textContent='';status.textContent='';
     }
@@ -92,21 +93,14 @@
         const available=Math.max(0,maxRecordBytes-size);
         $('capacity').textContent='Approximate remaining patient record space: '+Math.floor(available/1024)+' KB. Additional investigations and treatment also need space.';
     }
-    function saveDraft(showStatus=true) {
-        clearTimeout(saveTimer);
-        if(!valid()) {fail('Patient session is no longer available. Return to the dashboard.');return false;}
-        try {
-            const draft=recordWithPreviousInvestigations(getDraft(uid),entries);
-            sessionStorage.setItem(sessionKey,JSON.stringify(draft));
-            updateCapacity();
-            if(showStatus)message('Saved to the current patient draft.');
-            return true;
-        } catch(error) {
-            message(error instanceof Error?error.message:'Unable to save patient draft. Remove some images and retry.',true);
-            return false;
-        }
+    async function saveDraft(showStatus=true) {
+        if(!valid()||!autosave||busy)return false;
+        const ok=await autosave.flush();
+        updateCapacity();
+        if(showStatus&&ok)message('Saved to the patient record.');
+        return ok;
     }
-    function scheduleSave() {clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveDraft(false),300);}
+    function scheduleSave() {autosave?.schedule();}
     function setBusy(v) {
         busy=v;next.disabled=v;back.disabled=v;
         for(const e of document.querySelectorAll('#categoryButtons button,#entries button,#entries input[type=file]')) e.disabled=v;
@@ -128,7 +122,7 @@
             const heading=element('div','previous-item-header');heading.append(element('h2','',cat.label+' · '+(index+1)));
             heading.append(button('Remove investigation',()=>{
                 if(busy||!valid())return;
-                if((entry.name||entry.results||entry.attachments.length)&&!confirm('Remove this investigation and its attachments from the current draft?'))return;
+                if((entry.name||entry.results||entry.attachments.length)&&!confirm('Remove this investigation and its attachments from the patient record?'))return;
                 entries.splice(index,1);render();saveDraft();
             },'danger'));
             card.append(heading);
@@ -156,7 +150,7 @@
             file.addEventListener('change',async()=>{
                 if(!valid()||busy)return;
                 const files=Array.from(file.files);if(!files.length)return;
-                setBusy(true);clearTimeout(saveTimer);const owner=uid, epoch=generation;
+                setBusy(true);const owner=uid, epoch=generation;
                 const errors=[];let added=0;
                 for(const f of files) {
                     try {
@@ -171,7 +165,7 @@
                 }
                 if(epoch!==generation||!valid()||uid!==owner)return;
                 busy=false;render();setBusy(false);
-                const ok=saveDraft(false);
+                const ok=await saveDraft(false);
                 if(ok) message([added?added+' image(s) attached.':'',...errors].filter(Boolean).join(' '),errors.length>0);
             });
             const previews=element('div','previous-file-list');
@@ -190,17 +184,14 @@
         updateCapacity();
     }
     for(const cat of investigationCategories) $('categoryButtons').append(button('+ '+cat.label.replace(' investigations',''),()=>addEntry(cat.id)));
-    next.addEventListener('click',()=>{if(!busy&&saveDraft())location.href=target('clinical-summary.html',true);});
-    back.addEventListener('click',()=>{if(!busy&&saveDraft())location.href=target('cardiology-physicalexam.html');});
+    next.addEventListener('click',()=>{if(!busy&&autosave)void autosave.go(target('clinical-summary.html',true));});
+    back.addEventListener('click',()=>{if(!busy&&autosave)void autosave.go(target('cardiology-physicalexam.html'));});
     $('dashboardButton').addEventListener('click',()=>{
         if(busy)return;
-        if(valid()) {
-            if(!confirm('Exit this patient session? Unsaved progress will be lost.'))return;
-            sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(ownerKey);
-        }
-        location.href='cardiology-dashboard.html';
+        if(autosave)void autosave.go('cardiology-dashboard.html',{clear:true});
+        else location.href='cardiology-dashboard.html';
     });
-    window.addEventListener('pagehide',()=>{if(!busy&&valid())saveDraft(false);});
+    window.addEventListener('beforeunload',event=>{if(busy){event.preventDefault();event.returnValue='';}});
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
     async function start() {
         if(from!=='cardiology-dashboard.html'||!patientId||patientId.includes('/')) {fail('Invalid patient context. Return to the dashboard and select a patient.');return;}
@@ -213,11 +204,14 @@
                 if(epoch!==generation||auth.currentUser?.uid!==user.uid)return;
                 const doctor=profile.exists()?profile.data():null;
                 if(!doctor||doctor.deactivated||doctor.role!=='doctor'||doctor.speciality!=='Cardiology'){location.replace('index.html');return;}
-                const record=getDraft(user.uid);
-                if(!record){fail('Patient draft is missing or belongs to a different session. Return to the dashboard.');return;}
+                const record=await loadPatientSession({db,auth,appId,uid:user.uid,patientId});
+                if(epoch!==generation||auth.currentUser?.uid!==user.uid)return;
                 uid=user.uid;entries=normalizePreviousInvestigations(record.previousInvestigations);
                 $('patientName').textContent=record.history?.demographics?.name||record.name||'Patient';
-                $('loading').hidden=true;workspace.hidden=false;render();setBusy(false);
+                $('loading').hidden=true;workspace.hidden=false;render();
+                autosave=await createPatientAutosave({db,auth,appId,uid,patientId,section:'previousInvestigations',
+                    read:()=>{if(busy)throw new Error('Wait for the current attachment to finish.');return cleanPreviousInvestigations(entries);},listen:false});
+                setBusy(false);
             } catch(e){if(epoch===generation)fail('Unable to verify patient access. Please reload.');}
         });
     }

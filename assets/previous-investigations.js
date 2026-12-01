@@ -26,7 +26,7 @@ export function normalizePreviousInvestigations(value) {
     }));
 }
 export function hasInvestigationContent(entry) {
-    return Boolean(entry.type || entry.name || entry.results || entry.attachments.length);
+    return Boolean(entry.type || entry.name || entry.date || entry.results || entry.attachments.length);
 }
 export function cleanPreviousInvestigations(value) {
     return normalizePreviousInvestigations(value).filter(hasInvestigationContent);

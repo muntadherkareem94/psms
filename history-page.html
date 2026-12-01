@@ -502,6 +502,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createPatientAutosave, loadPatientSession } from "./assets/patient-autosave.js";
 
         // Global variables
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -522,7 +523,7 @@
         
         const patientDataSessionKey = 'currentPatientRecord';
         const patientOwnerSessionKey = 'currentPatientRecordOwner';
-        let clinicalRecordReady = false;
+        let clinicalRecordReady = false, autosave = null;
                 const updateGpa = () => {
             let para = 0;
             let abortions = 0;
@@ -555,6 +556,15 @@
             const createTomSelect = (selector, options) => {
                 if (!selector) return null;
                 const ts = new TomSelect(selector, { create: true, persist: false, ...options });
+                // Custom clinical terms must remain selectable when an autosaved record is reopened.
+                const originalSetValue=ts.setValue.bind(ts);
+                ts.setValue=(values,silent)=>{
+                    for(const value of Array.isArray(values)?values:[values]) {
+                        if((typeof value==='string'||typeof value==='number')&&String(value)&&!ts.options[value])
+                            ts.addOption({[ts.settings.valueField]:value,[ts.settings.labelField]:String(value)});
+                    }
+                    return originalSetValue(values??[],silent);
+                };
                 selector.tomselect = ts; // Attach instance to the element
                 return ts;
             };
@@ -890,7 +900,12 @@
                     transfusionNeeded.addEventListener('change', (evt) => e.querySelector('.transfusion-details').style.display = evt.target.value === 'yes' ? 'block' : 'none'); 
                     bloodSelect.on('change', values => { 
                         pintsContainer.innerHTML = ''; 
-                        values.forEach(val => pintsContainer.innerHTML += `<div><label class="form-label">${val} (pints)</label><input type="number" class="form-input blood-pint" data-component="${val}" placeholder="No. of pints"></div>`); 
+                        values.forEach(val=>{
+                            const row=document.createElement('div'), label=document.createElement('label'), input=document.createElement('input');
+                            label.className='form-label';label.textContent=val+' (pints)';
+                            input.type='number';input.className='form-input blood-pint';input.dataset.component=val;input.placeholder='No. of pints';
+                            row.append(label,input);pintsContainer.append(row);
+                        }); 
                     });
                     if (data) {
                         e.querySelector('.surgery-select').tomselect.setValue(data.surgery);
@@ -902,12 +917,10 @@
                         if(data.bloodComponents && data.bloodComponents.length > 0) {
                             const componentNames = data.bloodComponents.map(c => c.name);
                             bloodSelect.setValue(componentNames);
-                            setTimeout(() => { 
-                                data.bloodComponents.forEach(comp => {
-                                    const pintInput = e.querySelector(`.blood-pint[data-component="${comp.name}"]`);
-                                    if(pintInput) pintInput.value = comp.pints;
-                                });
-                            }, 100);
+                            data.bloodComponents.forEach(comp => {
+                                const pintInput=Array.from(e.querySelectorAll('.blood-pint')).find(input=>input.dataset.component===comp.name);
+                                if(pintInput) pintInput.value=comp.pints;
+                            });
                         }
                     }
                 },
@@ -1371,7 +1384,13 @@ if (menopausalSection) {
             // --- Start of NEW Data Persistence & Navigation Logic ---
             const urlParams = new URLSearchParams(window.location.search);
             fromDashboard = urlParams.get('from');
-            patientId = urlParams.get('patientId') || `new_${Date.now()}`;
+            patientId = urlParams.get('patientId') || `new_${crypto.randomUUID()}`;
+            const formRoot=document.querySelector('.max-w-7xl');
+            formRoot.inert=true;
+            if(!urlParams.get('patientId')) {
+                urlParams.set('patientId',patientId);
+                window.history.replaceState(null,'',location.pathname+'?'+urlParams.toString());
+            }
 
             if (fromDashboard !== 'cardiology-dashboard.html') {
                 document.querySelector('.max-w-7xl').innerHTML = `<div class="section-card text-center"><h2 class="text-2xl font-bold text-red-600">Error: Navigation Context Lost</h2><p class="mt-4 text-gray-700">Please return to your dashboard and select a patient again.</p></div>`;
@@ -1383,7 +1402,9 @@ if (menopausalSection) {
                 db = getFirestore(app);
                 auth = getAuth(app);
                 onAuthStateChanged(auth, async (user) => {
+                    autosave?.dispose(); autosave=null;
                     clinicalRecordReady = false;
+                    formRoot.inert=true;
                     document.getElementById('nextButton').disabled = true;
                     if (!user) {
                         sessionStorage.removeItem(patientDataSessionKey);
@@ -1395,14 +1416,20 @@ if (menopausalSection) {
                     try {
                         const doctorSnap = await getDocFromServer(doc(db, `artifacts/${appId}/public/data/doctors`, user.uid));
                         const doctor = doctorSnap.exists() ? doctorSnap.data() : null;
+                        if(auth.currentUser?.uid!==user.uid)return;
                         if (!doctor || doctor.deactivated || doctor.role !== 'doctor' || doctor.speciality !== 'Cardiology') {
                             window.location.replace('index.html');
                             return;
                         }
                         clinicalRecordReady = await loadInitialData();
+                        if(clinicalRecordReady) autosave=await createPatientAutosave({
+                            db,auth,appId,uid:doctorUserId,patientId,section:'history',read:getHistoryDataFromForm
+                        });
                         document.getElementById('nextButton').disabled = !clinicalRecordReady;
+                        formRoot.inert=false;
                     } catch (error) {
                         console.error('Unable to verify or load the patient record.', error);
+                        clinicalRecordReady=false; formRoot.inert=false;
                         alert('Unable to load the patient securely. Return to the dashboard and retry.');
                     }
                 });
@@ -1413,12 +1440,8 @@ if (menopausalSection) {
             nextButton.disabled = true;
             
             backToDashboardButton.addEventListener('click', () => {
-                const confirmExit = confirm("Are you sure you want to exit? All unsaved progress for this patient will be lost.");
-                if (confirmExit) {
-                    sessionStorage.removeItem(patientDataSessionKey);
-                    sessionStorage.removeItem(patientOwnerSessionKey);
-                    if(fromDashboard) window.location.href = fromDashboard;
-                }
+                if(autosave) void autosave.go(fromDashboard,{clear:true});
+                else if(!clinicalRecordReady) window.location.href=fromDashboard;
             });
             
             nextButton.addEventListener('click', () => {
@@ -1794,24 +1817,11 @@ if (menopausal.takenHrt === 'yes') {
         }
 
         function saveAndProceed() {
-            if (!clinicalRecordReady || auth?.currentUser?.uid !== doctorUserId || sessionStorage.getItem(patientOwnerSessionKey) !== doctorUserId) {
-                alert('The patient record is not ready. Return to the dashboard and retry.');
-                return;
+            if (!clinicalRecordReady || !autosave || auth?.currentUser?.uid !== doctorUserId) {
+                alert('The patient record is not ready. Return to the dashboard and retry.'); return;
             }
-            const historyData = getHistoryDataFromForm();
-            if (historyData === null) return; // Stop if there was an error gathering data
-
-            let fullPatientRecord = JSON.parse(sessionStorage.getItem(patientDataSessionKey)) || {};
-            if (fullPatientRecord.patientId !== patientId) { alert('Patient context changed. Return to the dashboard.'); return; }
-            if (typeof fullPatientRecord.history === 'string' && fullPatientRecord.history && !fullPatientRecord.legacyHistoryText) fullPatientRecord.legacyHistoryText = fullPatientRecord.history;
-            fullPatientRecord.history = historyData;
-            fullPatientRecord.patientId = patientId;
-            sessionStorage.setItem(patientDataSessionKey, JSON.stringify(fullPatientRecord));
-            
-            // Dynamically determine the next physical examination page
-            const nextPhysicalExamPage = getPhysicalExamPageForSpecialty(fromDashboard);
-            
-            window.location.href = `${nextPhysicalExamPage}?from=${fromDashboard}&patientId=${patientId}`;
+            const page=getPhysicalExamPageForSpecialty(fromDashboard);
+            void autosave.go(`${page}?from=${fromDashboard}&patientId=${encodeURIComponent(patientId)}`,{complete:true});
         }
 
         // Recover demographics from the temporary flat form without changing stored data.
@@ -1849,41 +1859,20 @@ if (menopausal.takenHrt === 'yes') {
         }
 
         async function loadInitialData() {
-            const sessionData = sessionStorage.getItem(patientDataSessionKey);
-            const sessionRecord = sessionData ? JSON.parse(sessionData) : null;
-
-            if (sessionRecord && sessionRecord.patientId === patientId && sessionStorage.getItem(patientOwnerSessionKey) === doctorUserId) {
-                console.log("Restoring in-progress record from session storage.");
-                setHistoryDataToForm(historyForForm(sessionRecord));
-                showLegacyNotes(sessionRecord);
-                return true;
+            // Compatibility with an older direct history link; today's dashboard
+            // always registers a real record first.
+            if(patientId.startsWith('new_') && !urlParamsHasMatchingDraft()) {
+                sessionStorage.setItem(patientDataSessionKey,JSON.stringify({patientId}));
+                sessionStorage.setItem(patientOwnerSessionKey,doctorUserId);
             }
-            
-            sessionStorage.removeItem(patientDataSessionKey);
-
-            if (patientId && !patientId.startsWith('new_') && doctorUserId) {
-                const patientDocRef = doc(db, `artifacts/${appId}/doctors/${doctorUserId}/patients`, patientId);
-                try {
-                    const docSnap = await getDocFromServer(patientDocRef);
-                    if (docSnap.exists()) {
-                        const firestoreData = docSnap.data();
-                        firestoreData.patientId = patientId;
-                        sessionStorage.setItem(patientDataSessionKey, JSON.stringify(firestoreData));
-                        sessionStorage.setItem(patientOwnerSessionKey, doctorUserId);
-                        setHistoryDataToForm(historyForForm(firestoreData));
-                        showLegacyNotes(firestoreData);
-                        return true;
-                    } else {
-                        alert('Patient record not found. Return to the dashboard.');
-                        return false;
-                    }
-                } catch (error) { console.error("Error loading patient from Firestore:", error); return false; }
-            } else {
-                const newRecord = { patientId: patientId };
-                sessionStorage.setItem(patientDataSessionKey, JSON.stringify(newRecord));
-                sessionStorage.setItem(patientOwnerSessionKey, doctorUserId);
-                return true;
-            }
+            const record=await loadPatientSession({db,auth,appId,uid:doctorUserId,patientId});
+            setHistoryDataToForm(historyForForm(record));
+            showLegacyNotes(record);
+            return true;
+        }
+        function urlParamsHasMatchingDraft() {
+            try {return sessionStorage.getItem(patientOwnerSessionKey)===doctorUserId &&
+                JSON.parse(sessionStorage.getItem(patientDataSessionKey))?.patientId===patientId;} catch{return false;}
         }
 
     </script>
