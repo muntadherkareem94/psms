@@ -35,6 +35,16 @@ globalThis.fetch=async (url,options={})=>{
         assert.equal(body.text.format.strict,true);
         assert.equal(body.model,expectedMode==='quick'?'gpt-5.4-mini':'gpt-5.4');
         assert.equal(body.max_output_tokens,expectedMode==='quick'?4500:8500);
+        // Both models must be instructed to rank a named working diagnosis,
+        // rather than confuse provisional likelihood with definitive confirmation.
+        assert.match(body.instructions,/select exactly ONE leading working diagnosis/);
+        assert.match(body.instructions,/even when confidence is low or confirmation is pending/);
+        assert.match(body.instructions,/Put its disease name in most_likely_diagnosis\.diagnosis/);
+        assert.match(body.instructions,/Lack of a confirmatory test is not a reason to withhold a working diagnosis/);
+        assert.match(body.instructions,/differential diagnoses in descending estimated likelihood/);
+        assert.match(body.instructions,/Make the reasoning consistent with the diagnostic ranking/);
+        assert.match(body.instructions,/treatment plan explicitly linked to the leading working diagnosis/);
+        assert.doesNotMatch(body.instructions,/choose a most likely diagnosis only if evidence supports one/);
         assert.ok(body.input[0].content.some(c=>c.type==='input_image'&&c.image_url===sample.images[0].data));
         assert.ok(!JSON.stringify(body).includes(validToken));
         return Response.json({id:'resp_demo',status:'queued'});
