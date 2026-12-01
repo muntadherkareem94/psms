@@ -97,6 +97,7 @@
         .btn-secondary:hover { background-color: #d4d4d8; }
     </style>
     <link rel="stylesheet" href="assets/summary-details.css">
+    <link rel="stylesheet" href="assets/clinical-ai.css">
 </head>
 <body>
     <header class="max-w-4xl mx-auto p-4 no-print">
@@ -107,13 +108,11 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button id="dashboardButton" class="btn btn-secondary">Dashboard</button>
-                <button id="casePdfButton" class="btn btn-primary" disabled>Download case PDF for ChatGPT</button>
                 <button id="copyButton" class="btn btn-secondary" disabled>Copy text / images</button>
                 <button id="printButton" class="btn btn-secondary" disabled>Export PDF / Print</button>
             </div>
         </div>
         <p id="exportStatus" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
-        <p class="text-xs text-gray-500 mt-2">For ChatGPT: download the complete case PDF (text + every report), then attach it in the chat. Direct demographic identifiers are omitted; free text and report images may still identify the patient. Review before sharing. Export PDF / Print remains available for the full clinical card with identifiers.</p>
         <div id="draftNotice" class="mt-4 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900 p-3" hidden>
             <strong>Record in progress:</strong> Your entries have been saved to the patient record. Review the findings before proceeding; you can return to the dashboard and continue later.
         </div>
@@ -123,6 +122,7 @@
             <p class="text-center text-gray-500">Verifying patient access…</p>
         </div>
     </main>
+    <section id="clinicalAI" class="ai-assessment no-print" hidden></section>
     <nav id="actions" class="max-w-4xl mx-auto px-4 pb-8 flex flex-wrap gap-3 justify-between no-print" hidden>
         <button id="editButton" class="btn btn-secondary">Back to Previous Investigations</button>
         <button id="nextButton" class="btn btn-primary">Next: Investigation</button>
@@ -130,12 +130,12 @@
     <dialog id="copyDialog" class="clinical-copy-dialog no-print" aria-labelledby="copyDialogTitle">
         <form method="dialog" class="clinical-copy-body">
             <h2 id="copyDialogTitle">Copy complete clinical case</h2>
-            <p>Copy the reviewed summary or report images separately. For a complete case, the direct PDF download is recommended because text and images are preserved together. Patient name, full date of birth, address, phone number and occupation fields are omitted from the summary; report images and free-text findings may still identify the patient. Review both before sharing.</p>
+            <p>Copy the reviewed summary or report images separately. Patient name, full date of birth, address, phone number and occupation fields are omitted from the summary; report images and free-text findings may still identify the patient. Review both before sharing.</p>
             <label for="copyText">Review and edit before copying</label>
             <textarea id="copyText" rows="12" spellcheck="false" autocomplete="off"></textarea>
             <div id="copyReportCount" class="clinical-copy-report-count"></div>
             <div id="copyReportPreview" class="clinical-copy-report-preview" aria-label="Report images included in complete copy"></div>
-            <p id="copyFormatHint">For editable text and original reports in the same ChatGPT message, click Copy text, paste without sending, then return here and click Copy all report images and paste again. For the simplest complete-case transfer, use Download case PDF for ChatGPT.</p>
+            <p id="copyFormatHint">For editable text and original reports in the same ChatGPT message, click Copy text, paste without sending, then return here and click Copy all report images and paste again.</p>
             <p id="copyError" role="status" aria-live="polite"></p>
             <div class="clinical-copy-actions">
                 <button type="submit" id="cancelCopy" class="btn btn-secondary">Done</button>
@@ -153,6 +153,7 @@
         import { loadPatientSession, clearPatientSession } from "./assets/patient-autosave.js";
         import { copyReportImage } from "./assets/previous-investigations.js";
         import { collectCaseReports, copyCompleteCase } from "./assets/case-clipboard.js";
+        import { mountClinicalAI } from "./assets/clinical-ai.js";
 
         // --- Firebase and Global Config ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -175,8 +176,6 @@
         const actions = document.getElementById('actions');
         const printButton = document.getElementById('printButton');
         const copyButton = document.getElementById('copyButton');
-        const casePdfButton = document.getElementById('casePdfButton');
-        let casePdfBusy = false;
         const copyDialog = document.getElementById('copyDialog');
         const copyText = document.getElementById('copyText');
         const copyError = document.getElementById('copyError');
@@ -195,6 +194,11 @@
         const sessionKey = 'currentPatientRecord';
         const ownerKey = 'currentPatientRecordOwner';
         let auth, db, loadedUser = null, loadedRecord = null, authGeneration = 0;
+        const clinicalAI=mountClinicalAI(document.getElementById('clinicalAI'),{
+            getContext:()=>canUseRecord()&&loadedRecord?{user:auth.currentUser,record:loadedRecord}:null,
+            buildText:clipboardClinicalText,
+            collectReports:collectCaseReports
+        });
         function target(page, draft = false) {
             const query = new URLSearchParams({from:'cardiology-dashboard.html',patientId});
             if (draft) query.set('mode','draft');
@@ -207,7 +211,7 @@
             copyText.value = '';
             clearCopyPreview();
             copyButton.disabled = true;
-            casePdfButton.disabled = true;
+            clinicalAI.reset();
             exportStatus.textContent = '';
             container.textContent = message;
             actions.hidden = true;
@@ -236,7 +240,7 @@
             else if(draftMode)draftNotice.textContent='Record in progress: Your entries have been saved to the patient record. You can return to the dashboard and continue later.';
             printButton.disabled = false;
             copyButton.disabled = false;
-            casePdfButton.disabled = casePdfBusy;
+            clinicalAI.show();
             actions.hidden = false;
             editButton.textContent = draftMode ? 'Back to Previous Investigations' : 'Edit Patient Record';
             nextButton.textContent = draftMode ? 'Next: Investigation' : 'View Full Patient Summary';
@@ -267,31 +271,6 @@
             }
             return lines.join('\n').trim();
         }
-        casePdfButton.addEventListener('click', async () => {
-            if (casePdfBusy) return;
-            if (!canUseRecord() || !loadedRecord) return fail('Patient session changed. Please reopen the record.');
-            const record = loadedRecord, generation = authGeneration;
-            const stillAuthorized = () => generation === authGeneration && loadedRecord === record && canUseRecord();
-            casePdfBusy = true;
-            casePdfButton.disabled = true;
-            casePdfButton.textContent = 'Preparing complete PDF…';
-            exportStatus.textContent = 'Creating the PDF locally with readable text and full report images…';
-            try {
-                const { buildClinicalCasePdf, downloadClinicalCasePdf } = await import('./assets/case-pdf.js');
-                if (!stillAuthorized()) return;
-                const reports = collectCaseReports(record);
-                const bytes = await buildClinicalCasePdf(clipboardClinicalText(record), reports);
-                if (!stillAuthorized()) return;
-                downloadClinicalCasePdf(bytes);
-                exportStatus.textContent = 'PDF download started: PSMS-clinical-case.pdf (' + reports.length + ' report image(s)). Attach it from Downloads in ChatGPT after reviewing for patient identifiers.';
-            } catch (error) {
-                if (stillAuthorized()) exportStatus.textContent = 'Unable to create the complete PDF. No partial file was downloaded. Use Export PDF / Print or retry.';
-            } finally {
-                casePdfBusy = false;
-                casePdfButton.disabled = !canUseRecord();
-                casePdfButton.textContent = 'Download case PDF for ChatGPT';
-            }
-        });
         function setCopyBusy(busy) {
             copyBusy=busy;
             for(const button of [confirmCopy,copyTextOnly,copyImageOnly,cancelCopy])button.disabled=busy;
@@ -441,3 +420,4 @@
     </script>
 </body>
 </html>
+

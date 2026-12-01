@@ -1,0 +1,6 @@
+# Publish the existing static clinic site, without server-only function source.
+# The OpenAI credential is provided by Netlify at function runtime, not at build.
+[build]
+  command = "rm -rf dist && mkdir -p dist && cp -R assets dist/ && cp *.html *.svg dist/"
+  publish = "dist"
+  functions = "netlify/functions"
