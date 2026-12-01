@@ -1,7 +1,7 @@
 // Review-of-systems catalogue and backwards-compatible record helpers.
 // The legacy positive-symptom arrays remain the source for older consumers.
-// Explicit Yes/No responses and group notes are stored separately; unanswered
-// symptoms are never represented as negative.
+// All symptoms use positive-only checkboxes. Retain historical explicit
+// responses and group notes, without treating unchecked boxes as negatives.
 export const ROS_GROUPS = [
   {
     "id": "general",
@@ -9,38 +9,31 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Fever",
-        "label": "Fever",
-        "tri": false
+        "label": "Fever"
       },
       {
         "key": "Chills, Rigors",
-        "label": "Chills, Rigors",
-        "tri": false
+        "label": "Chills, Rigors"
       },
       {
         "key": "Weight Loss",
-        "label": "Weight Loss",
-        "tri": false
+        "label": "Weight Loss"
       },
       {
         "key": "Night Sweats",
-        "label": "Night Sweats",
-        "tri": false
+        "label": "Night Sweats"
       },
       {
         "key": "Fatigue",
-        "label": "Fatigue",
-        "tri": false
+        "label": "Fatigue"
       },
       {
         "key": "Malaise",
-        "label": "Malaise",
-        "tri": false
+        "label": "Malaise"
       },
       {
         "key": "Weight gain",
-        "label": "Weight gain",
-        "tri": false
+        "label": "Weight gain"
       }
     ],
     "storage": "systemicReview"
@@ -51,73 +44,59 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Headache",
-        "label": "Headache",
-        "tri": false
+        "label": "Headache"
       },
       {
         "key": "Weakness",
-        "label": "Weakness",
-        "tri": false
+        "label": "Weakness"
       },
       {
         "key": "Parasthesia",
-        "label": "Paresthesia",
-        "tri": false
+        "label": "Paresthesia"
       },
       {
         "key": "LOC",
-        "label": "Loss of consciousness",
-        "tri": true
+        "label": "Loss of consciousness"
       },
       {
         "key": "Seizure",
-        "label": "Seizure",
-        "tri": false
+        "label": "Seizure"
       },
       {
         "key": "Vertigo",
-        "label": "Vertigo",
-        "tri": false
+        "label": "Vertigo"
       },
       {
         "key": "Tremor",
-        "label": "Tremor",
-        "tri": false
+        "label": "Tremor"
       },
       {
         "key": "Gait disturbance",
-        "label": "Gait disturbance",
-        "tri": false
+        "label": "Gait disturbance"
       },
       {
         "key": "Imbalance",
-        "label": "Imbalance",
-        "tri": false
+        "label": "Imbalance"
       },
       {
         "key": "Dysarthria",
-        "label": "Dysarthria",
-        "tri": false
+        "label": "Dysarthria"
       },
       {
         "key": "Memory impairment",
-        "label": "Memory impairment",
-        "tri": false
+        "label": "Memory impairment"
       },
       {
         "key": "Confusion",
-        "label": "Confusion",
-        "tri": false
+        "label": "Confusion"
       },
       {
         "key": "Presyncope",
-        "label": "Presyncope",
-        "tri": false
+        "label": "Presyncope"
       },
       {
         "key": "Involuntary movements",
-        "label": "Involuntary movements",
-        "tri": false
+        "label": "Involuntary movements"
       }
     ],
     "storage": "systemicReview"
@@ -128,63 +107,51 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Chest Pain",
-        "label": "Chest Pain",
-        "tri": false
+        "label": "Chest Pain"
       },
       {
         "key": "Palpitation",
-        "label": "Palpitations",
-        "tri": false
+        "label": "Palpitations"
       },
       {
         "key": "Dyspnea",
-        "label": "Dyspnea",
-        "tri": false
+        "label": "Dyspnea"
       },
       {
         "key": "Orthopnea",
-        "label": "Orthopnea",
-        "tri": false
+        "label": "Orthopnea"
       },
       {
         "key": "P.N.D.",
-        "label": "Paroxysmal nocturnal dyspnea",
-        "tri": false
+        "label": "Paroxysmal nocturnal dyspnea"
       },
       {
         "key": "Syncope",
-        "label": "Syncope",
-        "tri": false
+        "label": "Syncope"
       },
       {
         "key": "Edema",
-        "label": "Edema",
-        "tri": false
+        "label": "Edema"
       },
       {
         "key": "Claudication",
-        "label": "Claudication",
-        "tri": false
+        "label": "Claudication"
       },
       {
         "key": "Reduced exercise tolerance",
-        "label": "Reduced exercise tolerance",
-        "tri": false
+        "label": "Reduced exercise tolerance"
       },
       {
         "key": "Unilateral leg swelling",
-        "label": "Unilateral leg swelling",
-        "tri": false
+        "label": "Unilateral leg swelling"
       },
       {
         "key": "Postural dizziness",
-        "label": "Postural dizziness",
-        "tri": false
+        "label": "Postural dizziness"
       },
       {
         "key": "Resting limb pain",
-        "label": "Resting limb pain",
-        "tri": false
+        "label": "Resting limb pain"
       }
     ],
     "storage": "systemicReview"
@@ -195,48 +162,39 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Cough",
-        "label": "Cough",
-        "tri": false
+        "label": "Cough"
       },
       {
         "key": "Sputum",
-        "label": "Sputum",
-        "tri": false
+        "label": "Sputum"
       },
       {
         "key": "Hemoptysis",
-        "label": "Hemoptysis",
-        "tri": false
+        "label": "Hemoptysis"
       },
       {
         "key": "Wheeze",
-        "label": "Wheeze",
-        "tri": false
+        "label": "Wheeze"
       },
       {
         "key": "Hoarseness",
-        "label": "Hoarseness",
-        "tri": false
+        "label": "Hoarseness"
       },
       {
         "key": "Pleuritic chest pain",
-        "label": "Pleuritic chest pain",
-        "tri": false
+        "label": "Pleuritic chest pain"
       },
       {
         "key": "Stridor",
-        "label": "Stridor",
-        "tri": false
+        "label": "Stridor"
       },
       {
         "key": "Snoring",
-        "label": "Snoring",
-        "tri": false
+        "label": "Snoring"
       },
       {
         "key": "Witnessed apnea",
-        "label": "Witnessed apnea",
-        "tri": false
+        "label": "Witnessed apnea"
       }
     ],
     "storage": "systemicReview"
@@ -247,108 +205,87 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Anorexia",
-        "label": "Anorexia (loss of appetite)",
-        "tri": false
+        "label": "Anorexia (loss of appetite)"
       },
       {
         "key": "Nausea",
-        "label": "Nausea",
-        "tri": false
+        "label": "Nausea"
       },
       {
         "key": "Vomiting",
-        "label": "Vomiting",
-        "tri": false
+        "label": "Vomiting"
       },
       {
         "key": "Hematemesis",
-        "label": "Hematemesis",
-        "tri": false
+        "label": "Hematemesis"
       },
       {
         "key": "Dysphagia",
-        "label": "Dysphagia",
-        "tri": false
+        "label": "Dysphagia"
       },
       {
         "key": "Heartburn",
-        "label": "Heartburn",
-        "tri": false
+        "label": "Heartburn"
       },
       {
         "key": "Abdominal Pain",
-        "label": "Abdominal Pain",
-        "tri": false
+        "label": "Abdominal Pain"
       },
       {
         "key": "Jaundice",
-        "label": "Jaundice",
-        "tri": false
+        "label": "Jaundice"
       },
       {
         "key": "Diarrhea",
-        "label": "Diarrhea",
-        "tri": false
+        "label": "Diarrhea"
       },
       {
         "key": "Constipation",
-        "label": "Constipation",
-        "tri": false
+        "label": "Constipation"
       },
       {
         "key": "Melena",
-        "label": "Melena",
-        "tri": false
+        "label": "Melena"
       },
       {
         "key": "Rectal Bleeding",
-        "label": "Rectal Bleeding",
-        "tri": false
+        "label": "Rectal Bleeding"
       },
       {
         "key": "Early satiety",
-        "label": "Early satiety",
-        "tri": false
+        "label": "Early satiety"
       },
       {
         "key": "Bloating",
-        "label": "Bloating",
-        "tri": false
+        "label": "Bloating"
       },
       {
         "key": "Abdominal distension",
-        "label": "Abdominal distension",
-        "tri": false
+        "label": "Abdominal distension"
       },
       {
         "key": "Odynophagia",
-        "label": "Odynophagia",
-        "tri": false
+        "label": "Odynophagia"
       },
       {
         "key": "Regurgitation",
-        "label": "Regurgitation",
-        "tri": false
+        "label": "Regurgitation"
       },
       {
         "key": "Tenesmus",
-        "label": "Tenesmus",
-        "tri": false
+        "label": "Tenesmus"
       },
       {
         "key": "Steatorrhea",
-        "label": "Steatorrhea",
-        "tri": false
+        "label": "Steatorrhea"
       },
       {
         "key": "Mucus in stool",
-        "label": "Mucus in stool",
-        "tri": false
+        "label": "Mucus in stool"
       },
       {
         "key": "Pale stool",
-        "label": "Pale stool",
-        "tri": false
+        "label": "Pale stool"
       }
     ],
     "storage": "systemicReview"
@@ -360,108 +297,87 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Pain",
-        "label": "Musculoskeletal pain",
-        "tri": false
+        "label": "Musculoskeletal pain"
       },
       {
         "key": "Arthralgia",
-        "label": "Arthralgia",
-        "tri": false
+        "label": "Arthralgia"
       },
       {
         "key": "Myalgia",
-        "label": "Myalgia",
-        "tri": false
+        "label": "Myalgia"
       },
       {
         "key": "Back Pain",
-        "label": "Back Pain",
-        "tri": false
+        "label": "Back Pain"
       },
       {
         "key": "Stiffness",
-        "label": "Stiffness",
-        "tri": false
+        "label": "Stiffness"
       },
       {
         "key": "Oral ulcers",
-        "label": "Oral ulcers (current)",
-        "tri": true
+        "label": "Oral ulcers (current)"
       },
       {
         "key": "Recurrent oral ulcers",
-        "label": "Recurrent oral ulcers (history)",
-        "tri": true
+        "label": "Recurrent oral ulcers (history)"
       },
       {
         "key": "Genital ulcers",
-        "label": "Genital ulcers",
-        "tri": true
+        "label": "Genital ulcers"
       },
       {
         "key": "Nasal ulcers",
-        "label": "Nasal ulcers",
-        "tri": true
+        "label": "Nasal ulcers"
       },
       {
         "key": "Photosensitivity",
-        "label": "Photosensitivity",
-        "tri": true
+        "label": "Photosensitivity"
       },
       {
         "key": "Raynaud's phenomenon",
-        "label": "Raynaud's phenomenon",
-        "tri": true
+        "label": "Raynaud's phenomenon"
       },
       {
         "key": "Dry mouth",
-        "label": "Dry mouth",
-        "tri": true
+        "label": "Dry mouth"
       },
       {
         "key": "Joint swelling",
-        "label": "Joint swelling",
-        "tri": true
+        "label": "Joint swelling"
       },
       {
         "key": "Morning stiffness",
-        "label": "Morning stiffness",
-        "tri": true
+        "label": "Morning stiffness"
       },
       {
         "key": "Inflammatory back pain",
-        "label": "Inflammatory back pain",
-        "tri": true
+        "label": "Inflammatory back pain"
       },
       {
         "key": "Alternating buttock pain",
-        "label": "Alternating buttock pain",
-        "tri": true
+        "label": "Alternating buttock pain"
       },
       {
         "key": "Heel pain (enthesitis)",
-        "label": "Heel pain (enthesitis)",
-        "tri": true
+        "label": "Heel pain (enthesitis)"
       },
       {
         "key": "Dactylitis",
-        "label": "Dactylitis",
-        "tri": true
+        "label": "Dactylitis"
       },
       {
         "key": "Proximal muscle weakness",
-        "label": "Proximal muscle weakness",
-        "tri": true
+        "label": "Proximal muscle weakness"
       },
       {
         "key": "Skin tightening",
-        "label": "Skin tightening",
-        "tri": true
+        "label": "Skin tightening"
       },
       {
         "key": "Digital ulcers",
-        "label": "Digital ulcers",
-        "tri": true
+        "label": "Digital ulcers"
       }
     ],
     "storage": "systemicReview"
@@ -474,78 +390,63 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Red eye",
-        "label": "Red eye",
-        "tri": true
+        "label": "Red eye"
       },
       {
         "key": "Recurrent painful red eye",
-        "label": "Recurrent painful red eye",
-        "tri": true
+        "label": "Recurrent painful red eye"
       },
       {
         "key": "Ocular pain",
-        "label": "Ocular pain",
-        "tri": true
+        "label": "Ocular pain"
       },
       {
         "key": "Photophobia",
-        "label": "Photophobia",
-        "tri": true
+        "label": "Photophobia"
       },
       {
         "key": "Dry eyes",
-        "label": "Dry eyes",
-        "tri": true
+        "label": "Dry eyes"
       },
       {
         "key": "Visual loss",
-        "label": "Visual loss",
-        "tri": true
+        "label": "Visual loss"
       },
       {
         "key": "Blurred vision",
-        "label": "Blurred vision",
-        "tri": false
+        "label": "Blurred vision"
       },
       {
         "key": "Diplopia",
-        "label": "Diplopia",
-        "tri": false
+        "label": "Diplopia"
       },
       {
         "key": "Flashes and floaters",
-        "label": "Flashes and floaters",
-        "tri": false
+        "label": "Flashes and floaters"
       },
       {
         "key": "Haloes",
-        "label": "Haloes",
-        "tri": false
+        "label": "Haloes"
       },
       {
         "key": "Oscillopsia",
-        "label": "Oscillopsia",
-        "tri": false
+        "label": "Oscillopsia"
       },
       {
         "key": "Excessive tearing",
-        "label": "Excessive tearing",
-        "tri": false
+        "label": "Excessive tearing"
       },
       {
         "key": "Eye discharge",
-        "label": "Eye discharge",
-        "tri": false
+        "label": "Eye discharge"
       },
       {
         "key": "Transient visual loss",
-        "label": "Transient visual loss",
-        "tri": false
+        "label": "Transient visual loss"
       },
       {
         "key": "Visual field defects",
-        "label": "Visual field defects",
-        "tri": false
+        "label": "Visual field defects"
       }
     ]
   },
@@ -557,63 +458,51 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Otalgia",
-        "label": "Otalgia",
-        "tri": false
+        "label": "Otalgia"
       },
       {
         "key": "Otorrhea",
-        "label": "Otorrhea",
-        "tri": false
+        "label": "Otorrhea"
       },
       {
         "key": "Hearing loss",
-        "label": "Hearing loss",
-        "tri": false
+        "label": "Hearing loss"
       },
       {
         "key": "Tinnitus",
-        "label": "Tinnitus",
-        "tri": false
+        "label": "Tinnitus"
       },
       {
         "key": "Vertigo",
-        "label": "Vertigo",
-        "tri": false
+        "label": "Vertigo"
       },
       {
         "key": "Epistaxis",
-        "label": "Epistaxis",
-        "tri": false
+        "label": "Epistaxis"
       },
       {
         "key": "Rhinorrhea",
-        "label": "Rhinorrhea",
-        "tri": false
+        "label": "Rhinorrhea"
       },
       {
         "key": "Anosmia/Cacosmia",
-        "label": "Anosmia / cacosmia",
-        "tri": false
+        "label": "Anosmia / cacosmia"
       },
       {
         "key": "Nasal obstruction",
-        "label": "Nasal obstruction",
-        "tri": false
+        "label": "Nasal obstruction"
       },
       {
         "key": "Nasal crusting",
-        "label": "Nasal crusting",
-        "tri": false
+        "label": "Nasal crusting"
       },
       {
         "key": "Sore throat",
-        "label": "Sore throat",
-        "tri": false
+        "label": "Sore throat"
       },
       {
         "key": "Recurrent sinus symptoms",
-        "label": "Recurrent sinus symptoms",
-        "tri": false
+        "label": "Recurrent sinus symptoms"
       }
     ]
   },
@@ -623,78 +512,63 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Frequency",
-        "label": "Urinary frequency",
-        "tri": false
+        "label": "Urinary frequency"
       },
       {
         "key": "Urgency",
-        "label": "Urinary urgency",
-        "tri": false
+        "label": "Urinary urgency"
       },
       {
         "key": "Dysuria",
-        "label": "Dysuria",
-        "tri": false
+        "label": "Dysuria"
       },
       {
         "key": "Hematuria",
-        "label": "Hematuria",
-        "tri": false
+        "label": "Hematuria"
       },
       {
         "key": "Loin Pain",
-        "label": "Loin Pain",
-        "tri": false
+        "label": "Loin Pain"
       },
       {
         "key": "Polyuria",
-        "label": "Polyuria",
-        "tri": false
+        "label": "Polyuria"
       },
       {
         "key": "Oligouria",
-        "label": "Oliguria",
-        "tri": false
+        "label": "Oliguria"
       },
       {
         "key": "Nocturia",
-        "label": "Nocturia",
-        "tri": false
+        "label": "Nocturia"
       },
       {
         "key": "Urinary incontinence",
-        "label": "Urinary incontinence",
-        "tri": true
+        "label": "Urinary incontinence"
       },
       {
         "key": "Hesitancy",
-        "label": "Hesitancy",
-        "tri": false
+        "label": "Hesitancy"
       },
       {
         "key": "Weak urinary stream",
-        "label": "Weak urinary stream",
-        "tri": false
+        "label": "Weak urinary stream"
       },
       {
         "key": "Incomplete emptying",
-        "label": "Incomplete emptying",
-        "tri": false
+        "label": "Incomplete emptying"
       },
       {
         "key": "Urinary retention",
-        "label": "Urinary retention",
-        "tri": false
+        "label": "Urinary retention"
       },
       {
         "key": "Frothy urine",
-        "label": "Frothy urine",
-        "tri": false
+        "label": "Frothy urine"
       },
       {
         "key": "Dark urine",
-        "label": "Dark urine",
-        "tri": false
+        "label": "Dark urine"
       }
     ],
     "storage": "systemicReview"
@@ -705,48 +579,39 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Heat Intolerance",
-        "label": "Heat Intolerance",
-        "tri": false
+        "label": "Heat Intolerance"
       },
       {
         "key": "Cold Intolerance",
-        "label": "Cold Intolerance",
-        "tri": false
+        "label": "Cold Intolerance"
       },
       {
         "key": "Neck Swelling",
-        "label": "Neck Swelling",
-        "tri": false
+        "label": "Neck Swelling"
       },
       {
         "key": "Thirst",
-        "label": "Excessive thirst (polydipsia)",
-        "tri": false
+        "label": "Excessive thirst (polydipsia)"
       },
       {
         "key": "Hirsutism",
-        "label": "Hirsutism",
-        "tri": false
+        "label": "Hirsutism"
       },
       {
         "key": "Excessive sweating",
-        "label": "Excessive sweating",
-        "tri": false
+        "label": "Excessive sweating"
       },
       {
         "key": "Increased appetite",
-        "label": "Increased appetite",
-        "tri": false
+        "label": "Increased appetite"
       },
       {
         "key": "Reduced libido",
-        "label": "Reduced libido",
-        "tri": false
+        "label": "Reduced libido"
       },
       {
         "key": "Galactorrhea",
-        "label": "Galactorrhea",
-        "tri": false
+        "label": "Galactorrhea"
       }
     ],
     "storage": "systemicReview"
@@ -757,48 +622,39 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Anemia",
-        "label": "History of anemia",
-        "tri": false
+        "label": "History of anemia"
       },
       {
         "key": "Bleeding",
-        "label": "Bleeding",
-        "tri": false
+        "label": "Bleeding"
       },
       {
         "key": "Thrombosis",
-        "label": "History of thrombosis",
-        "tri": false
+        "label": "History of thrombosis"
       },
       {
         "key": "Transfusion Hx",
-        "label": "History of transfusion",
-        "tri": false
+        "label": "History of transfusion"
       },
       {
         "key": "Easy bruising",
-        "label": "Easy bruising",
-        "tri": false
+        "label": "Easy bruising"
       },
       {
         "key": "Petechiae",
-        "label": "Petechiae",
-        "tri": false
+        "label": "Petechiae"
       },
       {
         "key": "Gum bleeding",
-        "label": "Gum bleeding",
-        "tri": false
+        "label": "Gum bleeding"
       },
       {
         "key": "Lymph node swelling",
-        "label": "Lymph node swelling",
-        "tri": false
+        "label": "Lymph node swelling"
       },
       {
         "key": "Recurrent infections",
-        "label": "Recurrent infections",
-        "tri": false
+        "label": "Recurrent infections"
       }
     ],
     "storage": "systemicReview"
@@ -809,58 +665,47 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Skin Rash",
-        "label": "Skin Rash",
-        "tri": false
+        "label": "Skin Rash"
       },
       {
         "key": "Itching",
-        "label": "Itching",
-        "tri": false
+        "label": "Itching"
       },
       {
         "key": "Hair Loss",
-        "label": "Hair Loss",
-        "tri": false
+        "label": "Hair Loss"
       },
       {
         "key": "Nail Changes",
-        "label": "Nail Changes",
-        "tri": false
+        "label": "Nail Changes"
       },
       {
         "key": "Ulceration",
-        "label": "Ulceration",
-        "tri": false
+        "label": "Ulceration"
       },
       {
         "key": "Hyperpigmentation",
-        "label": "Hyperpigmentation",
-        "tri": false
+        "label": "Hyperpigmentation"
       },
       {
         "key": "Hypopigmentation",
-        "label": "Hypopigmentation",
-        "tri": false
+        "label": "Hypopigmentation"
       },
       {
         "key": "Purpura",
-        "label": "Purpura",
-        "tri": false
+        "label": "Purpura"
       },
       {
         "key": "Urticaria",
-        "label": "Urticaria",
-        "tri": false
+        "label": "Urticaria"
       },
       {
         "key": "Scaly rash",
-        "label": "Scaly rash",
-        "tri": false
+        "label": "Scaly rash"
       },
       {
         "key": "Skin nodules",
-        "label": "Skin nodules",
-        "tri": false
+        "label": "Skin nodules"
       }
     ],
     "storage": "systemicReview"
@@ -872,13 +717,11 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Postmenopausal bleeding",
-        "label": "Postmenopausal bleeding",
-        "tri": true
+        "label": "Postmenopausal bleeding"
       },
       {
         "key": "Amenorrhea",
-        "label": "Amenorrhea",
-        "tri": false
+        "label": "Amenorrhea"
       }
     ],
     "storage": "systemicReview"
@@ -889,43 +732,35 @@ export const ROS_GROUPS = [
     "items": [
       {
         "key": "Anxiety",
-        "label": "Anxiety",
-        "tri": false
+        "label": "Anxiety"
       },
       {
         "key": "Panic attacks",
-        "label": "Panic attacks",
-        "tri": false
+        "label": "Panic attacks"
       },
       {
         "key": "Low mood",
-        "label": "Low mood",
-        "tri": false
+        "label": "Low mood"
       },
       {
         "key": "Anhedonia",
-        "label": "Anhedonia",
-        "tri": false
+        "label": "Anhedonia"
       },
       {
         "key": "Insomnia",
-        "label": "Insomnia",
-        "tri": false
+        "label": "Insomnia"
       },
       {
         "key": "Excessive daytime sleepiness",
-        "label": "Excessive daytime sleepiness",
-        "tri": false
+        "label": "Excessive daytime sleepiness"
       },
       {
         "key": "Irritability",
-        "label": "Irritability",
-        "tri": false
+        "label": "Irritability"
       },
       {
         "key": "Poor concentration",
-        "label": "Poor concentration",
-        "tri": false
+        "label": "Poor concentration"
       }
     ],
     "storage": "systemicReview"
@@ -996,8 +831,7 @@ export function reviewMarkup() {
         <div class="ros-symptoms">
         ${g.items.map((item,index)=>{
             const id='ros-'+g.id+'-'+index;
-            if(!item.tri)return `<label class="ros-check checkbox-label"><input type="checkbox" id="${id}" data-ros-key="${esc(item.key)}"><span>${esc(item.label)}</span></label>`;
-            return `<fieldset class="ros-tri" data-ros-key="${esc(item.key)}" aria-label="${esc(item.label)}"><legend class="ros-visually-hidden">${esc(item.label)}</legend><span aria-hidden="true" class="ros-tri-label">${esc(item.label)}</span><div class="ros-segments">${[['unknown','Not asked'],['no','No'],['yes','Yes']].map(([value,label])=>`<label class="ros-state"><input type="radio" name="${id}" value="${value}"${value==='unknown'?' checked':''} aria-label="${esc(item.label+' — '+label)}"><span>${label}</span></label>`).join('')}</div></fieldset>`;
+            return `<label class="ros-check checkbox-label"><input type="checkbox" id="${id}" data-ros-key="${esc(item.key)}"><span>${esc(item.label)}</span></label>`;
         }).join('')}
         </div>
         <label class="ros-notes-label" for="ros-notes-${g.id}">Other symptoms / Notes</label>
@@ -1014,15 +848,21 @@ export function mountSystemicReview(root) {
         return {g,items,notes:node.querySelector('textarea')};
     });
     let oldHistory={};
+    // A historical No stays documented until that checkbox is deliberately
+    // changed. Checking then clearing it must not resurrect the old negative.
+    const touched=new Set();
+    for(const {items} of controls) for(const node of items) {
+        node.addEventListener('change',()=>touched.add(node));
+    }
     function restore(history) {
+        touched.clear();
         oldHistory=asObject(history);
         for(const {g,items,notes} of controls) {
             const detail=asObject(asObject(oldHistory.systemicReviewDetails)[g.id]);
             notes.value=typeof detail.notes==='string'?detail.notes:'';
             g.items.forEach((item,index)=>{
                 const state=statusOf(oldHistory,g,item),node=items[index];
-                if(item.tri)node.querySelectorAll('input[type=radio]').forEach(input=>{input.checked=input.value===state;});
-                else node.checked=state==='yes';
+                node.checked=state==='yes';
             });
         }
     }
@@ -1035,12 +875,14 @@ export function mountSystemicReview(root) {
             const responses=Object.fromEntries(Object.entries(prevResponses).filter(([key])=>safeKey(key)&&!g.items.some(item=>item.key===key)));
             g.items.forEach((item,index)=>{
                 const node=items[index];
-                const value=item.tri?node.querySelector('input[type=radio]:checked')?.value:node.checked?'yes':'unknown';
-                if(value==='yes')result[g.storage].push(item.key);
-                if(item.tri&&(value==='yes'||value==='no'))responses[item.key]=value;
-                // Preserve an explicit negative from a different catalogue version
-                // unless the user checks the symptom as present.
-                if(!item.tri&&value!=='yes'&&prevResponses[item.key]==='no')responses[item.key]='no';
+                if(node.checked) {
+                    result[g.storage].push(item.key);
+                    // Preserve the old explicit yes until cleared so autosave's
+                    // path delta actually removes it when the box is unchecked.
+                    if(prevResponses[item.key]==='yes')responses[item.key]='yes';
+                } else if(prevResponses[item.key]==='no'&&!touched.has(node)) {
+                    responses[item.key]='no';
+                }
             });
             const detail=Object.fromEntries(Object.entries(previous).filter(([key])=>safeKey(key)&&key!=='responses'&&key!=='notes'));
             if(Object.keys(responses).length)detail.responses=responses;

@@ -74,21 +74,9 @@
         .ros-symptoms { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.52rem .85rem; }
         .ros-check { font-size:.875rem; line-height:1.35; align-items:flex-start; cursor:pointer; }
         .ros-check input { flex:0 0 auto; margin-top:.15rem; accent-color:#2563eb; width:1rem; height:1rem; }
-        .ros-tri { grid-column:1/-1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem .6rem; padding:.42rem 0; border:0; border-bottom:1px solid #f1f5f9; }
-        .ros-tri-label { font-size:.875rem; font-weight:500; color:#334155; flex:1 1 130px; }
-        .ros-segments { display:inline-flex; flex:none; align-items:stretch; border:1px solid #cbd5e1; border-radius:.45rem; overflow:visible; background:#f8fafc; }
-        .ros-state { position:relative; cursor:pointer; border-right:1px solid #cbd5e1; }
-        .ros-state:last-child { border-right:0; }
-        .ros-state input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
-        .ros-state span { display:block; font-size:.75rem; white-space:nowrap; padding:.35rem .5rem; color:#64748b; }
-        .ros-state input:checked + span { background:#e2e8f0; color:#334155; font-weight:600; }
-        .ros-state input[value="yes"]:checked + span { background:#dcfce7; color:#166534; }
-        .ros-state input[value="no"]:checked + span { background:#fee2e2; color:#991b1b; }
-        .ros-state input:focus-visible + span { outline:2px solid #2563eb; outline-offset:-2px; }
-        .ros-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
         .ros-notes-label { display:block; color:#475569; font-size:.8rem; font-weight:600; margin:.9rem 0 .35rem; }
         .ros-notes { font-size:.875rem; min-height:3.7rem; resize:vertical; }
-        @media(max-width:420px) { .ros-symptoms { grid-template-columns:minmax(0,1fr); } .ros-tri-label { flex-basis:100%; } }
+        @media(max-width:420px) { .ros-symptoms { grid-template-columns:minmax(0,1fr); } }
         .ts-dropdown {
             background-color: white !important;
             z-index: 50 !important;
@@ -168,7 +156,7 @@
             <h2 class="section-title">Systemic Review</h2>
             <div class="ros-guide">
                 <p>Tick symptoms that are present. An unchecked box means <strong>not recorded</strong>, not necessarily absent.</p>
-                <p>For key symptoms, select <strong>Not asked / No / Yes</strong>. Add any details in the notes for each system.</p>
+                <p>Add details or explicitly denied symptoms in the notes for each system.</p>
             </div>
             <div id="systemicReviewGroups" class="ros-grid"></div>
         </div>
