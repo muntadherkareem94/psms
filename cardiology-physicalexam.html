@@ -128,7 +128,7 @@
 
     <div class="max-w-7xl mx-auto">
         <h1 class="text-3xl font-bold text-gray-800 mb-6">Cardiology Physical Examination</h1>
-        <p class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Review prefilled findings:</strong> For a new examination, appearance, GCS (15), handshake, bedside equipment and facial expression are suggested defaults. Confirm or change them before proceeding; select Not examined if not assessed. All other clinical dropdowns start as Not examined. Measurements remain blank until recorded.</p>
+        <p class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Review prefilled findings:</strong> For a new examination, appearance, GCS (15), handshake, bedside equipment and facial expression are suggested defaults. Confirm or change them before proceeding; select Not examined if not assessed. Other dropdowns start as Not examined. Notes and measurements remain blank until recorded.</p>
 
         <div class="section-card">
             <h2 class="section-title">General Survey</h2>
@@ -246,13 +246,12 @@
 
         <div class="section-card">
             <h2 class="section-title">Vital Signs</h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                 <div><label for="bloodPressure" class="form-label">Blood Pressure</label><input type="text" id="bloodPressure" class="form-input" placeholder="e.g., 120/80"></div>
                 <div><label for="heartRate" class="form-label">Heart Rate (bpm)</label><input type="number" id="heartRate" class="form-input" placeholder="e.g., 72"></div>
                 <div><label for="respiratoryRate" class="form-label">Respiratory Rate</label><input type="number" id="respiratoryRate" class="form-input" placeholder="e.g., 16"></div>
                 <div><label for="temperature" class="form-label">Temperature (°C)</label><input type="text" id="temperature" class="form-input" placeholder="e.g., 37.0"></div>
                 <div><label for="spo2" class="form-label">SpO2 (%)</label><input type="number" id="spo2" class="form-input" placeholder="e.g., 98"></div>
-                <div><label for="pain" class="form-label">Pain (0-10)</label><input type="number" id="pain" class="form-input" placeholder="e.g., 0"></div>
             </div>
             <div class="mt-4">
                 <label for="sectionNote-vitals" class="form-label">Notes</label>
@@ -274,627 +273,75 @@
         </div>
 
         <div class="section-card">
-            <h2 class="section-title">Hand Examination</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="multi-select-dropdown">
-                    <label class="form-label">Color</label>
-                    <div class="multi-select-display" id="handColorDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="handColorOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal"> Normal</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Peripheral Cyanosis"> Peripheral Cyanosis</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Tobacco Stain"> Tobacco Stain</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pale Palmar Creases"> Pale Palmar Creases</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Palmar Erythema"> Palmar Erythema</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pigmented Palmar Creases"> Pigmented Palmar Creases</label></div>
-                    </div>
-                </div>
+            <h2 class="section-title">Peripheral Examination</h2>
+            <p class="text-sm text-gray-600 mb-4">Hands · Mouth · JVP · Eyes · Leg edema · Lymph nodes</p>
                 <div>
-                    <label for="handTemperature" class="form-label">Temperature</label>
-                    <select id="handTemperature" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Normal</option>
-                        <option>Warm (sepsis, hyperthyroidism, Co2 retention?)</option>
-                        <option>Cold (Heart failure?, Peripheral vascular disease?)</option>
-                    </select>
+                    <label for="focused-peripheralNotes" class="form-label">Notes</label>
+                    <textarea id="focused-peripheralNotes" data-exam-path="focusedExam.peripheralNotes" class="form-textarea" rows="4" placeholder="Record findings for hands, mouth, JVP, eyes, leg edema and lymph nodes as examined…"></textarea>
                 </div>
-                <div class="multi-select-dropdown">
-                    <label class="form-label">Nail Changes</label>
-                    <div class="multi-select-display" id="nailChangesDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="nailChangesOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal"> Normal</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Beau's lines"> Beau's lines</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Clubbing"> Clubbing</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Leukonychia"> Leukonychia</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Lindsay's nails"> Lindsay's nails</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Koilonychia"> Koilonychia</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Muehrcke's lines"> Muehrcke's lines</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Nail-fold telangiectasia"> Nail-fold telangiectasia</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Onycholysis"> Onycholysis</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Onychomycosis"> Onychomycosis</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pitting"> Pitting</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Splinter haemorrhages"> Splinter haemorrhages</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Yellow nails"> Yellow nails</label></div>
-                    </div>
-                </div>
-                 <div class="multi-select-dropdown">
-                    <label class="form-label">Asterixis and Fine Tremor</label>
-                    <div class="multi-select-display" id="handTremorDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="handTremorOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="None"> None</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Asterixis"> Asterixis</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Fine Tremor"> Fine Tremor</label></div>
-                    </div>
-                </div>
-                <div class="multi-select-dropdown">
-                    <label class="form-label">Hands Signs (CV Related)</label>
-                    <div class="multi-select-display" id="handCVSignsDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="handCVSignsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="None"> None</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Janeway Lesions"> Janeway Lesions</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Osler's Nodes"> Osler's Nodes</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Xanthoma (tendon)"> Xanthoma (tendon)</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Palmar Xanthoma"> Palmar Xanthoma</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Spider Naevi"> Spider Naevi (on palm)</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Dupuytren's Contracture"> Dupuytren's Contracture</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Tar Staining"> Tar Staining</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Arterial Bruits (Hand/Wrist)"> Arterial Bruits (Hand/Wrist)</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Capillary Pulsation"> Capillary Pulsation (Quincke's sign)</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Warm, Sweaty Palms (Hyperthyroidism)"> Warm, Sweaty Palms (Hyperthyroidism)</label></div>
-                    </div>
-                </div>
-                <div class="md:col-span-2 lg:col-span-1">
-                    <label class="form-label">Pulse</label>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label for="pulseRate" class="text-sm">Rate (bpm)</label>
-                            <input type="number" id="pulseRate" class="form-input text-sm" placeholder="e.g., 72">
-                        </div>
-                        <div>
-                            <label for="pulseRhythm" class="text-sm">Rhythm</label>
-                            <select id="pulseRhythm" class="form-select text-sm">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Regular</option>
-                                <option>Irregular</option>
-                            </select>
-                        </div>
-                        <div class="col-span-2">
-                            <label for="pulseVolume" class="text-sm">Volume</label>
-                            <select id="pulseVolume" class="form-select text-sm">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Large volume</option>
-                                <option>Normal volume</option>
-                                <option>Small volume</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-hand" class="form-label">Notes</label>
-                <textarea id="sectionNote-hand" data-section-note="hand" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
         </div>
 
         <div class="section-card">
-            <h2 class="section-title">Eyes Examination</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="multi-select-dropdown">
-                    <label class="form-label">General Findings</label>
-                    <div class="multi-select-display" id="eyeFindingsDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="eyeFindingsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal"> Normal</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Jaundice of sclera"> Jaundice of sclera</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pallor"> Pallor</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Subconjunctival Hemorrhage"> Subconjunctival Hemorrhage</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Corneal Arcus"> Corneal Arcus</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Xanthelasma"> Xanthelasma</label></div>
-                    </div>
-                </div>
-                <div>
-                    <label for="fundoscopy" class="form-label">Fundoscopy</label>
-                    <select id="fundoscopy" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Normal</option>
-                        <option>Roth Spots</option>
-                        <option>Arteriovenous Nicking</option>
-                        <option>Copper/Silver Wiring</option>
-                        <option>Papilledema</option>
-                        <option>Cotton Wool Spots</option>
-                        <option>Hard Exudates</option>
-                        <option>Hemorrhages</option>
-                    </select>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-eyes" class="form-label">Notes</label>
-                <textarea id="sectionNote-eyes" data-section-note="eyes" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Mouth Examination</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="multi-select-dropdown">
-                    <label class="form-label">General Findings</label>
-                    <div class="multi-select-display" id="mouthGeneralDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="mouthGeneralOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal"> Normal</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Central Cyanosis"> Central Cyanosis</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Macroglossia"> Macroglossia</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Poor Dental Hygiene"> Poor Dental Hygiene</label></div>
-                    </div>
-                </div>
-                <div class="multi-select-dropdown">
-                    <label class="form-label">Tongue Findings</label>
-                    <div class="multi-select-display" id="tongueFindingsDisplay">Not examined</div>
-                    <div class="multi-select-dropdown-options" id="tongueFindingsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal Tongue"> Normal Tongue</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Smooth Tongue"> Smooth Tongue</label></div>
-                        <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Fasciculation"> Fasciculation</label></div>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-mouth" class="form-label">Notes</label>
-                <textarea id="sectionNote-mouth" data-section-note="mouth" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Leg Edema</h2>
-            <div>
-                <label for="legEdema" class="form-label">Edema Type</label>
-                <select id="legEdema" class="form-select">
-                    <option value="Not examined" selected>Not examined</option>
-                    <option>None</option>
-                    <option>Unilateral pitting</option>
-                    <option>Bilateral pitting</option>
-                    <option>Unilateral non-pitting</option>
-                    <option>Bilateral non-pitting</option>
-                </select>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-legEdema" class="form-label">Notes</label>
-                <textarea id="sectionNote-legEdema" data-section-note="legEdema" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Lymph Nodes</h2>
+            <h2 class="section-title">Cardiorespiratory Examination</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="lymphNodesPalpable" class="form-label">Palpable Lymph Nodes</label>
-                    <select id="lymphNodesPalpable" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>No palpable lymph node</option>
-                        <option>Diffuse LAP</option>
-                        <option>Local LAP</option>
-                    </select>
+                    <label for="focused-cardiacAuscultation" class="form-label">Cardiac Auscultation</label>
+                    <textarea id="focused-cardiacAuscultation" data-exam-path="focusedExam.cardiacAuscultation" class="form-textarea" rows="3" placeholder="Heart sounds, added sounds, murmurs and their characteristics…"></textarea>
                 </div>
-                <div id="localLapGroupContainer" style="display: none;">
-                    <label for="localLapGroup" class="form-label">Local LAP Group (if applicable)</label>
-                    <select id="localLapGroup" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Cervical</option>
-                        <option>Supraclavicular</option>
-                        <option>Axillary</option>
-                        <option>Epitrochlear</option>
-                        <option>Inguinal</option>
-                        <option>Popliteal</option>
+                <div>
+                    <label for="focused-respiratoryAuscultation" class="form-label">Respiratory Auscultation</label>
+                    <textarea id="focused-respiratoryAuscultation" data-exam-path="focusedExam.respiratoryAuscultation" class="form-textarea" rows="3" placeholder="Air entry, breath sounds, crackles, wheeze, rub…"></textarea>
+                </div>
+                <div>
+                    <label for="focused-tracheaPosition" class="form-label">Tracheal Position</label>
+                    <select id="focused-tracheaPosition" data-exam-path="focusedExam.tracheaPosition" class="form-select">
+                        <option selected>Not examined</option>
+                        <option>Central</option><option>Deviated to Right</option><option>Deviated to Left</option>
                     </select>
                 </div>
                 <div>
-                    <label for="lymphNodeConsistency" class="form-label">Consistency (if palpable)</label>
-                    <select id="lymphNodeConsistency" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Soft (Normal)</option>
-                        <option>Rubbery (Lymphoma)</option>
-                        <option>Matted (TB)</option>
-                        <option>Hard (Cancer)</option>
-                        <option>Tender (Infectious LAP)</option>
+                    <label for="focused-chestExpansion" class="form-label">Chest Expansion</label>
+                    <select id="focused-chestExpansion" data-exam-path="focusedExam.chestExpansion" class="form-select">
+                        <option selected>Not examined</option>
+                        <option>Normal</option><option>Reduced Unilaterally</option><option>Reduced Bilaterally</option>
                     </select>
                 </div>
             </div>
             <div class="mt-4">
-                <label for="sectionNote-lymphNodes" class="form-label">Notes</label>
-                <textarea id="sectionNote-lymphNodes" data-section-note="lymphNodes" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
+                <div>
+                    <label for="focused-cardiorespiratoryNotes" class="form-label">General Notes</label>
+                    <textarea id="focused-cardiorespiratoryNotes" data-exam-path="focusedExam.cardiorespiratoryNotes" class="form-textarea" rows="3" placeholder="Other cardiac or respiratory findings, apex beat, pulses or peripheral vascular findings if examined…"></textarea>
+                </div>
             </div>
         </div>
 
         <div class="section-card">
-            <h2 class="section-title">Jugular Venous Pressure (JVP)</h2>
-            <div class="multi-select-dropdown">
-                <label class="form-label">JVP Findings</label>
-                <div class="multi-select-display" id="jvpFindingsDisplay">Not examined</div>
-                <div class="multi-select-dropdown-options" id="jvpFindingsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal"> Normal</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Distended"> Distended</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Giant V waves"> Giant V waves</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Canon A waves"> Canon A waves</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Kussmaul's Sign"> Kussmaul's Sign</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Absent A wave"> Absent A wave</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Prominent A wave"> Prominent A wave</label></div>
-                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Prominent C-V wave"> Prominent C-V wave</label></div>
+            <h2 class="section-title">Abdominal Examination</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="focused-abdominalInspection" class="form-label">Inspection</label>
+                    <textarea id="focused-abdominalInspection" data-exam-path="focusedExam.abdominalInspection" class="form-textarea" rows="3" placeholder="Contour, distension, scars, visible findings…"></textarea>
+                </div>
+                <div>
+                    <label for="focused-abdominalPalpation" class="form-label">Palpation — Tenderness &amp; Organomegaly</label>
+                    <textarea id="focused-abdominalPalpation" data-exam-path="focusedExam.abdominalPalpation" class="form-textarea" rows="3" placeholder="Tenderness, guarding, rigidity, masses, liver and spleen…"></textarea>
+                </div>
+                <div>
+                    <label for="focused-abdominalPercussion" class="form-label">Percussion — Ascites</label>
+                    <textarea id="focused-abdominalPercussion" data-exam-path="focusedExam.abdominalPercussion" class="form-textarea" rows="3" placeholder="Shifting dullness, fluid wave, percussion findings…"></textarea>
+                </div>
+                <div>
+                    <label for="focused-abdominalAuscultation" class="form-label">Auscultation — Bowel &amp; Other Sounds</label>
+                    <textarea id="focused-abdominalAuscultation" data-exam-path="focusedExam.abdominalAuscultation" class="form-textarea" rows="3" placeholder="Bowel sounds, bruits, other sounds…"></textarea>
                 </div>
             </div>
             <div class="mt-4">
-                <label for="sectionNote-jvp" class="form-label">Notes</label>
-                <textarea id="sectionNote-jvp" data-section-note="jvp" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
+                <div>
+                    <label for="focused-abdominalNotes" class="form-label">General Notes</label>
+                    <textarea id="focused-abdominalNotes" data-exam-path="focusedExam.abdominalNotes" class="form-textarea" rows="3" placeholder="Other findings, special signs or additional observations…"></textarea>
+                </div>
             </div>
         </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Cardiovascular System Examination</h2>
-            <div class="space-y-6">
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Inspection</h3>
-                    <div class="multi-select-dropdown">
-                        <label class="form-label">Chest & Precordial Findings</label>
-                        <div class="multi-select-display" id="cvInspectionDisplay">Not examined</div>
-                        <div class="multi-select-dropdown-options" id="cvInspectionOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal Chest Contour"> Normal Chest Contour</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Precordial Bulge"> Precordial Bulge</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Visible Apex Beat"> Visible Apex Beat</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Scars (e.g., Sternotomy, Pacemaker)"> Scars (e.g., Sternotomy, Pacemaker)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Dilated Veins"> Dilated Veins</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pulsations (other than apex)"> Pulsations (other than apex)</label></div>
-                        </div>
-                    </div>
-                    <label for="cvInspectionNotes" class="form-label mt-4">Additional Inspection Notes</label>
-                    <textarea id="cvInspectionNotes" class="form-textarea" rows="2" placeholder="Describe any other visual findings..."></textarea>
-                </div>
-
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Palpation</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="form-label">Apex Beat</label>
-                            <select id="apexBeatLocation" class="form-select" autocomplete="off">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>5th ICS MCL</option>
-                                <option>Displaced (specify)</option>
-                                <option>Not palpable</option>
-                            </select>
-                            <select id="apexBeatCharacter" class="form-select mt-2">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Normal</option>
-                                <option>Heaving</option>
-                                <option>Thrusting</option>
-                                <option>Tapping</option>
-                            </select>
-                        </div>
-                        <div class="multi-select-dropdown">
-                            <label class="form-label">Thrills/Heaves</label>
-                            <div class="multi-select-display" id="cvPalpationThrillsDisplay">Not examined</div>
-                            <div class="multi-select-dropdown-options" id="cvPalpationThrillsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="No thrills/heaves"> No thrills/heaves</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Parasternal Heave"> Parasternal Heave</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Thrill (Aortic area)"> Thrill (Aortic area)</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Thrill (Pulmonary area)"> Thrill (Pulmonary area)</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Thrill (Tricuspid area)"> Thrill (Tricuspid area)</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Thrill (Mitral area)"> Thrill (Mitral area)</label></div>
-                                <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Palpable P2"> Palpable P2</label></div>
-                            </div>
-                        </div>
-                    </div>
-                    <label for="cvPalpationNotes" class="form-label mt-4">Additional Palpation Notes</label>
-                    <textarea id="cvPalpationNotes" class="form-textarea" rows="2" placeholder="Describe any other palpation findings..."></textarea>
-                </div>
-
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Auscultation</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="form-label">Heart Sounds (S1, S2)</label>
-                            <div class="multi-select-dropdown">
-                                <div class="multi-select-display" id="heartSoundsDisplay">Not examined</div>
-                                <div class="multi-select-dropdown-options" id="heartSoundsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Normal S1/S2"> Normal S1/S2</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Loud S1"> Loud S1</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Soft S1"> Soft S1</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Loud S2"> Loud S2</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Soft S2"> Soft S2</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Physiological S2 Split"> Physiological S2 Split</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Fixed S2 Split"> Fixed S2 Split</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Paradoxical S2 Split"> Paradoxical S2 Split</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Single S2"> Single S2</label></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="form-label">Extra Heart Sounds</label>
-                            <div class="multi-select-dropdown">
-                                <div class="multi-select-display" id="extraHeartSoundsDisplay">Not examined</div>
-                                <div class="multi-select-dropdown-options" id="extraHeartSoundsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="None"> None</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="S3 Gallop"> S3 Gallop</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="S4 Gallop"> S4 Gallop</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Opening Snap"> Opening Snap</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Ejection Click"> Ejection Click</label></div>
-                                    <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Pericardial Friction Rub"> Pericardial Friction Rub</label></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <h4 class="font-medium text-md mt-4 mb-2">Murmurs</h4>
-                    <div>
-                        <label for="murmurPresent" class="form-label text-sm">Murmur Present?</label>
-                        <select id="murmurPresent" class="form-select">
-                            <option value="Not examined" selected>Not examined</option>
-                            <option value="No">No</option>
-                            <option value="Yes">Yes</option>
-                        </select>
-                    </div>
-
-                    <div id="murmurDetails" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4" style="display: none;">
-                        <div>
-                            <label for="murmurTiming" class="form-label text-sm">Timing</label>
-                            <select id="murmurTiming" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Systolic</option>
-                                <option>Diastolic</option>
-                                <option>Continuous</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="murmurShape" class="form-label text-sm">Shape</label>
-                            <select id="murmurShape" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Crescendo</option>
-                                <option>Decrescendo</option>
-                                <option>Crescendo-Decrescendo (Diamond)</option>
-                                <option>Plateau</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="murmurLoudness" class="form-label text-sm">Loudness (Levine Scale)</label>
-                            <select id="murmurLoudness" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>I/VI (Faint, heard only in ideal conditions)</option>
-                                <option>II/VI (Soft, but easily heard)</option>
-                                <option>III/VI (Moderately loud, no thrill)</option>
-                                <option>IV/VI (Loud, with palpable thrill)</option>
-                                <option>V/VI (Very loud, heard with stethoscope partly off chest)</option>
-                                <option>VI/VI (Heard with stethoscope entirely off chest)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="murmurLocation" class="form-label text-sm">Location of Max Intensity</label>
-                            <select id="murmurLocation" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Aortic area (2nd RICS)</option>
-                                <option>Pulmonary area (2nd LICS)</option>
-                                <option>Tricuspid area (4th LICS sternal border)</option>
-                                <option>Mitral area (Apex)</option>
-                                <option>Erb's point (3rd LICS)</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="murmurRadiation" class="form-label text-sm">Radiation</label>
-                            <select id="murmurRadiation" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>No Radiation</option>
-                                <option>Axilla</option>
-                                <option>Carotids</option>
-                                <option>Back</option>
-                                <option>Epigastric</option>
-                                <option>Neck</option>
-                                <option>Left Sternal Border</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="murmurPitchQuality" class="form-label text-sm">Pitch & Quality</label>
-                            <select id="murmurPitchQuality" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>High-pitched blowing</option>
-                                <option>Low-pitched rumbling</option>
-                                <option>Medium-pitched harsh</option>
-                                <option>Musical</option>
-                                <option>Gurgling</option>
-                            </select>
-                        </div>
-                    </div>
-                    <label for="cvAuscultationNotes" class="form-label mt-4">Additional Auscultation Notes</label>
-                    <textarea id="cvAuscultationNotes" class="form-textarea" rows="2" placeholder="Describe any other auscultation findings..."></textarea>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-cardiovascularExam" class="form-label">Notes</label>
-                <textarea id="sectionNote-cardiovascularExam" data-section-note="cardiovascularExam" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Peripheral Vascular Examination</h2>
-            <div class="space-y-6">
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Peripheral Pulses</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div>
-                            <label for="pulseRadialR" class="form-label text-sm">Radial (R)</label>
-                            <select id="pulseRadialR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseRadialL" class="form-label text-sm">Radial (L)</label>
-                            <select id="pulseRadialL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseBrachialR" class="form-label text-sm">Brachial (R)</label>
-                            <select id="pulseBrachialR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseBrachialL" class="form-label text-sm">Brachial (L)</label>
-                            <select id="pulseBrachialL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseFemoralR" class="form-label text-sm">Femoral (R)</label>
-                            <select id="pulseFemoralR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseFemoralL" class="form-label text-sm">Femoral (L)</label>
-                            <select id="pulseFemoralL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulsePoplitealR" class="form-label text-sm">Popliteal (R)</label>
-                            <select id="pulsePoplitealR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulsePoplitealL" class="form-label text-sm">Popliteal (L)</label>
-                            <select id="pulsePoplitealL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseDorsalisPedisR" class="form-label text-sm">Dorsalis Pedis (R)</label>
-                            <select id="pulseDorsalisPedisR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulseDorsalisPedisL" class="form-label text-sm">Dorsalis Pedis (L)</label>
-                            <select id="pulseDorsalisPedisL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulsePosteriorTibialR" class="form-label text-sm">Posterior Tibial (R)</label>
-                            <select id="pulsePosteriorTibialR" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="pulsePosteriorTibialL" class="form-label text-sm">Posterior Tibial (L)</label>
-                            <select id="pulsePosteriorTibialL" class="form-select">
-                                <option value="Not examined" selected>Not examined</option>
-                                <option>Intact (2+)</option>
-                                <option>Diminished (1+)</option>
-                                <option>Absent (0)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <label for="peripheralPulsesNotes" class="form-label mt-4">Additional Peripheral Pulses Notes</label>
-                    <textarea id="peripheralPulsesNotes" class="form-textarea" rows="2" placeholder="Describe any asymmetry, character changes (e.g., bounding, thready), or other findings."></textarea>
-                </div>
-
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Ankle-Brachial Index (ABI)</h3>
-                    <label for="abiResult" class="form-label">ABI Result</label>
-                    <select id="abiResult" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Normal (0.91-1.30)</option>
-                        <option>Borderline (0.90)</option>
-                        <option>Abnormal (&le;0.89)</option>
-                        <option>Severe PAD (&le;0.40)</option>
-                        <option>Non-compressible Arteries (>1.30)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <h3 class="font-semibold text-lg mb-2">Auscultation for Bruits</h3>
-                    <div class="multi-select-dropdown">
-                        <label class="form-label">Bruits Detected</label>
-                        <div class="multi-select-display" id="bruitsAuscultationDisplay">Not examined</div>
-                        <div class="multi-select-dropdown-options" id="bruitsAuscultationOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="None"> None</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Carotid Bruit (R)"> Carotid Bruit (R)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Carotid Bruit (L)"> Carotid Bruit (L)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Abdominal Aortic Bruit"> Abdominal Aortic Bruit</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Renal Artery Bruit (R)"> Renal Artery Bruit (R)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Renal Artery Bruit (L)"> Renal Artery Bruit (L)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Femoral Artery Bruit (R)"> Femoral Artery Bruit (R)</label></div>
-                            <div class="multi-select-dropdown-option"><label><input type="checkbox" value="Femoral Artery Bruit (L)"> Femoral Artery Bruit (L)</label></div>
-                        </div>
-                    </div>
-                    <label for="bruitsNotes" class="form-label mt-4">Additional Bruits Notes</label>
-                    <textarea id="bruitsNotes" class="form-textarea" rows="2" placeholder="Describe character and timing of any bruits."></textarea>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-peripheralVascularExam" class="form-label">Notes</label>
-                <textarea id="sectionNote-peripheralVascularExam" data-section-note="peripheralVascularExam" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
-        <div class="section-card">
-            <h2 class="section-title">Respiratory System (Brief)</h2>
-            <div class="space-y-6">
-                <div>
-                    <label for="tracheaPosition" class="form-label">Trachea Position</label>
-                    <select id="tracheaPosition" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Central</option>
-                        <option>Deviated to Right</option>
-                        <option>Deviated to Left</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="chestExpansion" class="form-label">Chest Expansion</label>
-                    <select id="chestExpansion" class="form-select">
-                        <option value="Not examined" selected>Not examined</option>
-                        <option>Normal</option>
-                        <option>Reduced Unilaterally</option>
-                        <option>Reduced Bilaterally</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="respiratoryAuscultationNotes" class="form-label">Auscultation Findings</label>
-                    <textarea id="respiratoryAuscultationNotes" class="form-textarea" rows="3" placeholder="Describe breath sounds, adventitious sounds (e.g., crackles, wheezes, rub)."></textarea>
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-respiratoryBrief" class="form-label">Notes</label>
-                <textarea id="sectionNote-respiratoryBrief" data-section-note="respiratoryBrief" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
 
         <div class="section-card" id="neurologicalExam">
             <h2 class="section-title">Neurological Examination</h2>
@@ -1236,87 +683,6 @@
             </div>
         </div>
 
-        <div class="section-card" id="abdominalExam">
-            <h2 class="section-title">Abdominal Examination</h2>
-            <p class="text-sm text-gray-600 mb-5">Record findings only for components assessed. Leave unrecorded fields blank, or select Not examined when appropriate.</p>
-            <div class="space-y-6">
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Inspection</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-inspection-contour" class="form-label">Abdominal contour</label><select id="extendedExam-abdominalExam-inspection-contour" data-exam-path="abdominalExam.inspection.contour" class="form-select"><option value="Flat">Flat</option><option value="Scaphoid">Scaphoid</option><option value="Rounded">Rounded</option><option value="Distended">Distended</option><option value="Asymmetrical">Asymmetrical</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-inspection-respiratoryMovement" class="form-label">Movement with respiration</label><select id="extendedExam-abdominalExam-inspection-respiratoryMovement" data-exam-path="abdominalExam.inspection.respiratoryMovement" class="form-select"><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-inspection-umbilicus" class="form-label">Umbilicus</label><select id="extendedExam-abdominalExam-inspection-umbilicus" data-exam-path="abdominalExam.inspection.umbilicus" class="form-select"><option value="Normal / inverted">Normal / inverted</option><option value="Everted">Everted</option><option value="Displaced">Displaced</option><option value="Umbilical hernia">Umbilical hernia</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label class="form-label">Visible findings</label><div class="multi-select-dropdown" data-exam-path="abdominalExam.inspection.findings" data-multiselect>
-    <button type="button" class="multi-select-display text-left" id="extendedExam-abdominalExam-inspection-findingsDisplay" aria-label="Visible findings" aria-controls="extendedExam-abdominalExam-inspection-findingsOptions">Select options</button>
-    <div class="multi-select-dropdown-options" id="extendedExam-abdominalExam-inspection-findingsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Surgical scars"> Surgical scars</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Striae"> Striae</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Dilated veins / caput medusae"> Dilated veins / caput medusae</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Visible peristalsis"> Visible peristalsis</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Visible pulsation"> Visible pulsation</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Visible mass"> Visible mass</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Hernia"> Hernia</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Skin discoloration"> Skin discoloration</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Bruising"> Bruising</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Stoma"> Stoma</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Drain"> Drain</label></div></div>
-</div></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-inspection-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-inspection-notes" data-exam-path="abdominalExam.inspection.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Auscultation</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-auscultation-bowelSounds" class="form-label">Bowel sounds</label><select id="extendedExam-abdominalExam-auscultation-bowelSounds" data-exam-path="abdominalExam.auscultation.bowelSounds" class="form-select"><option value="Normal">Normal</option><option value="Hyperactive">Hyperactive</option><option value="Hypoactive">Hypoactive</option><option value="Absent">Absent</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label class="form-label">Bruits heard</label><div class="multi-select-dropdown" data-exam-path="abdominalExam.auscultation.bruits" data-multiselect>
-    <button type="button" class="multi-select-display text-left" id="extendedExam-abdominalExam-auscultation-bruitsDisplay" aria-label="Bruits heard" aria-controls="extendedExam-abdominalExam-auscultation-bruitsOptions">Select options</button>
-    <div class="multi-select-dropdown-options" id="extendedExam-abdominalExam-auscultation-bruitsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Aortic"> Aortic</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Right renal"> Right renal</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Left renal"> Left renal</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Right iliac"> Right iliac</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Left iliac"> Left iliac</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Other"> Other</label></div></div>
-</div></div>
-<div class=""><label for="extendedExam-abdominalExam-auscultation-bruitStatus" class="form-label">Bruit assessment</label><select id="extendedExam-abdominalExam-auscultation-bruitStatus" data-exam-path="abdominalExam.auscultation.bruitStatus" class="form-select"><option value="No bruit heard">No bruit heard</option><option value="Bruit heard">Bruit heard</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-auscultation-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-auscultation-notes" data-exam-path="abdominalExam.auscultation.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Percussion &amp; ascites</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-percussion-generalPercussion" class="form-label">Percussion note</label><select id="extendedExam-abdominalExam-percussion-generalPercussion" data-exam-path="abdominalExam.percussion.generalPercussion" class="form-select"><option value="Predominantly tympanic">Predominantly tympanic</option><option value="Localized dullness">Localized dullness</option><option value="Generalized dullness">Generalized dullness</option><option value="Other">Other</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-percussion-liverSpan" class="form-label">Liver span at right midclavicular line (cm)</label><textarea id="extendedExam-abdominalExam-percussion-liverSpan" data-exam-path="abdominalExam.percussion.liverSpan" class="form-textarea" rows="2" placeholder="e.g. 10 cm"></textarea></div>
-<div class=""><label for="extendedExam-abdominalExam-percussion-splenicDullness" class="form-label">Splenic percussion</label><select id="extendedExam-abdominalExam-percussion-splenicDullness" data-exam-path="abdominalExam.percussion.splenicDullness" class="form-select"><option value="Normal">Normal</option><option value="Increased dullness">Increased dullness</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-percussion-shiftingDullness" class="form-label">Shifting dullness</label><select id="extendedExam-abdominalExam-percussion-shiftingDullness" data-exam-path="abdominalExam.percussion.shiftingDullness" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-percussion-fluidThrill" class="form-label">Fluid thrill / wave</label><select id="extendedExam-abdominalExam-percussion-fluidThrill" data-exam-path="abdominalExam.percussion.fluidThrill" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-percussion-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-percussion-notes" data-exam-path="abdominalExam.percussion.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Superficial &amp; deep palpation</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-palpation-consistency" class="form-label">Abdominal wall</label><select id="extendedExam-abdominalExam-palpation-consistency" data-exam-path="abdominalExam.palpation.consistency" class="form-select"><option value="Soft">Soft</option><option value="Tense">Tense</option><option value="Guarding">Guarding</option><option value="Rigid">Rigid</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-palpation-tenderness" class="form-label">Tenderness</label><select id="extendedExam-abdominalExam-palpation-tenderness" data-exam-path="abdominalExam.palpation.tenderness" class="form-select"><option value="No tenderness">No tenderness</option><option value="Localized">Localized</option><option value="Generalized">Generalized</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label class="form-label">Site(s) of tenderness</label><div class="multi-select-dropdown" data-exam-path="abdominalExam.palpation.tenderRegions" data-multiselect>
-    <button type="button" class="multi-select-display text-left" id="extendedExam-abdominalExam-palpation-tenderRegionsDisplay" aria-label="Site(s) of tenderness" aria-controls="extendedExam-abdominalExam-palpation-tenderRegionsOptions">Select options</button>
-    <div class="multi-select-dropdown-options" id="extendedExam-abdominalExam-palpation-tenderRegionsOptions"><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Not examined" checked> Not examined</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Right hypochondrium"> Right hypochondrium</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Epigastrium"> Epigastrium</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Left hypochondrium"> Left hypochondrium</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Right lumbar"> Right lumbar</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Umbilical"> Umbilical</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Left lumbar"> Left lumbar</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Right iliac fossa"> Right iliac fossa</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Suprapubic / hypogastrium"> Suprapubic / hypogastrium</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Left iliac fossa"> Left iliac fossa</label></div><div class="multi-select-dropdown-option"><label><input type="checkbox" value="Generalized"> Generalized</label></div></div>
-</div></div>
-<div class=""><label for="extendedExam-abdominalExam-palpation-guarding" class="form-label">Guarding</label><select id="extendedExam-abdominalExam-palpation-guarding" data-exam-path="abdominalExam.palpation.guarding" class="form-select"><option value="Absent">Absent</option><option value="Voluntary">Voluntary</option><option value="Involuntary">Involuntary</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-palpation-rebound" class="form-label">Rebound tenderness (if tested)</label><select id="extendedExam-abdominalExam-palpation-rebound" data-exam-path="abdominalExam.palpation.rebound" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-palpation-mass" class="form-label">Palpable mass</label><select id="extendedExam-abdominalExam-palpation-mass" data-exam-path="abdominalExam.palpation.mass" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-palpation-massDetails" class="form-label">Mass description</label><textarea id="extendedExam-abdominalExam-palpation-massDetails" data-exam-path="abdominalExam.palpation.massDetails" class="form-textarea" rows="2" placeholder="Site, size, consistency, mobility, tenderness, pulsatility…"></textarea></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-palpation-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-palpation-notes" data-exam-path="abdominalExam.palpation.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Organ palpation</h4><div class="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 items-center mb-4">
- <span class="hidden md:block text-xs font-semibold uppercase text-gray-500">Finding</span><span class="text-xs font-semibold uppercase text-gray-500">Right</span><span class="text-xs font-semibold uppercase text-gray-500">Left</span>
- <div class="col-span-2 md:col-span-1 text-sm font-semibold text-gray-700 mt-2 md:mt-0">Kidneys (ballotment)</div>
- <select id="extendedExam-abdominalExam-organs-kidneys-right" data-exam-path="abdominalExam.organs.kidneys.right" aria-label="Kidneys (ballotment) — Right" class="form-select"><option value="Not palpable">Not palpable</option><option value="Palpable / ballotable">Palpable / ballotable</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- <select id="extendedExam-abdominalExam-organs-kidneys-left" data-exam-path="abdominalExam.organs.kidneys.left" aria-label="Kidneys (ballotment) — Left" class="form-select"><option value="Not palpable">Not palpable</option><option value="Palpable / ballotable">Palpable / ballotable</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
-<div class="col-span-2 md:col-span-1 text-sm font-semibold text-gray-700 mt-2 md:mt-0">Renal angle tenderness</div>
- <select id="extendedExam-abdominalExam-organs-renalAngle-right" data-exam-path="abdominalExam.organs.renalAngle.right" aria-label="Renal angle tenderness — Right" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- <select id="extendedExam-abdominalExam-organs-renalAngle-left" data-exam-path="abdominalExam.organs.renalAngle.left" aria-label="Renal angle tenderness — Left" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- </div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-organs-liver" class="form-label">Liver</label><select id="extendedExam-abdominalExam-organs-liver" data-exam-path="abdominalExam.organs.liver" class="form-select"><option value="Not palpable">Not palpable</option><option value="Palpable">Palpable</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-organs-liverDetails" class="form-label">Liver findings</label><textarea id="extendedExam-abdominalExam-organs-liverDetails" data-exam-path="abdominalExam.organs.liverDetails" class="form-textarea" rows="2" placeholder="Distance below costal margin, edge, surface, consistency, tenderness, pulsatility…"></textarea></div>
-<div class=""><label for="extendedExam-abdominalExam-organs-spleen" class="form-label">Spleen</label><select id="extendedExam-abdominalExam-organs-spleen" data-exam-path="abdominalExam.organs.spleen" class="form-select"><option value="Not palpable">Not palpable</option><option value="Palpable">Palpable</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-organs-spleenDetails" class="form-label">Spleen findings</label><textarea id="extendedExam-abdominalExam-organs-spleenDetails" data-exam-path="abdominalExam.organs.spleenDetails" class="form-textarea" rows="2" placeholder="Distance below costal margin, size, notch, tenderness…"></textarea></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-organs-kidneyDetails" class="form-label">Kidney findings</label><textarea id="extendedExam-abdominalExam-organs-kidneyDetails" data-exam-path="abdominalExam.organs.kidneyDetails" class="form-textarea" rows="2" placeholder="Size, tenderness, mobility or other findings…"></textarea></div>
-<div class=""><label for="extendedExam-abdominalExam-organs-aorta" class="form-label">Abdominal aortic pulsation</label><select id="extendedExam-abdominalExam-organs-aorta" data-exam-path="abdominalExam.organs.aorta" class="form-select"><option value="Not palpable">Not palpable</option><option value="Palpable, not expansile">Palpable, not expansile</option><option value="Expansile">Expansile</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-organs-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-organs-notes" data-exam-path="abdominalExam.organs.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-<div class="border-b border-gray-200 pb-6 mb-6 last:border-b-0 last:mb-0 last:pb-0">
- <h4 class="font-semibold text-md mb-3 text-gray-800">Special signs &amp; hernial orifices</h4><div class="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 items-center mb-4">
- <span class="hidden md:block text-xs font-semibold uppercase text-gray-500">Finding</span><span class="text-xs font-semibold uppercase text-gray-500">Right</span><span class="text-xs font-semibold uppercase text-gray-500">Left</span>
- <div class="col-span-2 md:col-span-1 text-sm font-semibold text-gray-700 mt-2 md:mt-0">Inguinal hernia</div>
- <select id="extendedExam-abdominalExam-specialSigns-inguinalHernia-right" data-exam-path="abdominalExam.specialSigns.inguinalHernia.right" aria-label="Inguinal hernia — Right" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- <select id="extendedExam-abdominalExam-specialSigns-inguinalHernia-left" data-exam-path="abdominalExam.specialSigns.inguinalHernia.left" aria-label="Inguinal hernia — Left" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
-<div class="col-span-2 md:col-span-1 text-sm font-semibold text-gray-700 mt-2 md:mt-0">Femoral hernia</div>
- <select id="extendedExam-abdominalExam-specialSigns-femoralHernia-right" data-exam-path="abdominalExam.specialSigns.femoralHernia.right" aria-label="Femoral hernia — Right" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- <select id="extendedExam-abdominalExam-specialSigns-femoralHernia-left" data-exam-path="abdominalExam.specialSigns.femoralHernia.left" aria-label="Femoral hernia — Left" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select>
- </div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class=""><label for="extendedExam-abdominalExam-specialSigns-murphy" class="form-label">Murphy sign</label><select id="extendedExam-abdominalExam-specialSigns-murphy" data-exam-path="abdominalExam.specialSigns.murphy" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-mcburney" class="form-label">McBurney point tenderness</label><select id="extendedExam-abdominalExam-specialSigns-mcburney" data-exam-path="abdominalExam.specialSigns.mcburney" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-rovsing" class="form-label">Rovsing sign</label><select id="extendedExam-abdominalExam-specialSigns-rovsing" data-exam-path="abdominalExam.specialSigns.rovsing" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-psoas" class="form-label">Psoas sign</label><select id="extendedExam-abdominalExam-specialSigns-psoas" data-exam-path="abdominalExam.specialSigns.psoas" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-obturator" class="form-label">Obturator sign</label><select id="extendedExam-abdominalExam-specialSigns-obturator" data-exam-path="abdominalExam.specialSigns.obturator" class="form-select"><option value="Negative">Negative</option><option value="Positive">Positive</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-umbilicalHernia" class="form-label">Umbilical hernia</label><select id="extendedExam-abdominalExam-specialSigns-umbilicalHernia" data-exam-path="abdominalExam.specialSigns.umbilicalHernia" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class=""><label for="extendedExam-abdominalExam-specialSigns-incisionalHernia" class="form-label">Incisional hernia</label><select id="extendedExam-abdominalExam-specialSigns-incisionalHernia" data-exam-path="abdominalExam.specialSigns.incisionalHernia" class="form-select"><option value="Absent">Absent</option><option value="Present">Present</option><option value="Not examined" selected>Not examined</option><option value="Unable to assess">Unable to assess</option></select></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-specialSigns-otherExamination" class="form-label">Other examination findings (if performed)</label><textarea id="extendedExam-abdominalExam-specialSigns-otherExamination" data-exam-path="abdominalExam.specialSigns.otherExamination" class="form-textarea" rows="2" placeholder="Hernia details, stoma examination, rectal examination findings if indicated…"></textarea></div>
-<div class="md:col-span-2"><label for="extendedExam-abdominalExam-specialSigns-notes" class="form-label">Additional findings</label><textarea id="extendedExam-abdominalExam-specialSigns-notes" data-exam-path="abdominalExam.specialSigns.notes" class="form-textarea" rows="2" placeholder="Describe distribution, severity or other findings…"></textarea></div></div></div>
-            </div>
-            <div class="mt-4">
-                <label for="sectionNote-abdominalExam" class="form-label">Notes</label>
-                <textarea id="sectionNote-abdominalExam" data-section-note="abdominalExam" class="form-textarea" rows="2" placeholder="Add any additional findings or observations…"></textarea>
-            </div>
-        </div>
-
         <div class="mt-8 flex flex-col sm:flex-row justify-between gap-4">
             <button id="backToHistoryButton" class="btn btn-secondary">Back to Patient History</button>
             <button id="nextButton" class="btn btn-primary">Next: Previous Investigations</button>
@@ -1331,6 +697,7 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { createPatientAutosave, loadPatientSession } from "./assets/patient-autosave.js";
+        import { projectFocusedExam } from "./assets/focused-examination.js";
         const appId=typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
             apiKey: "AIzaSyDMIZubC87_z2tCnURoqQIJjCWPPdWFdnk",
@@ -1399,20 +766,6 @@
                 return checkboxes;
             }
 
-            const handColorCheckboxes = setupMultiSelect('handColorDisplay', 'handColorOptions');
-            const nailChangesCheckboxes = setupMultiSelect('nailChangesDisplay', 'nailChangesOptions');
-            const handTremorCheckboxes = setupMultiSelect('handTremorDisplay', 'handTremorOptions');
-            const handCVSignsCheckboxes = setupMultiSelect('handCVSignsDisplay', 'handCVSignsOptions'); 
-            const eyeFindingsCheckboxes = setupMultiSelect('eyeFindingsDisplay', 'eyeFindingsOptions');
-            const mouthGeneralCheckboxes = setupMultiSelect('mouthGeneralDisplay', 'mouthGeneralOptions');
-            const tongueFindingsCheckboxes = setupMultiSelect('tongueFindingsDisplay', 'tongueFindingsOptions');
-            const jvpFindingsCheckboxes = setupMultiSelect('jvpFindingsDisplay', 'jvpFindingsOptions');
-            const cvInspectionCheckboxes = setupMultiSelect('cvInspectionDisplay', 'cvInspectionOptions'); 
-            const cvPalpationThrillsCheckboxes = setupMultiSelect('cvPalpationThrillsDisplay', 'cvPalpationThrillsOptions'); 
-            const heartSoundsCheckboxes = setupMultiSelect('heartSoundsDisplay', 'heartSoundsOptions'); 
-            const extraHeartSoundsCheckboxes = setupMultiSelect('extraHeartSoundsDisplay', 'extraHeartSoundsOptions'); 
-            const bruitsAuscultationCheckboxes = setupMultiSelect('bruitsAuscultationDisplay', 'bruitsAuscultationOptions'); 
-
             const heightInput = document.getElementById('height');
             const weightInput = document.getElementById('weight');
             const bmiResultEl = document.getElementById('bmiResult');
@@ -1462,37 +815,6 @@
             // Initialize explicitly so browser form restoration cannot substitute
             // another option when starting a fresh examination.
             presetNormalGcs();
-            document.getElementById('apexBeatLocation').value = NOT_EXAMINED;
-            document.getElementById('apexBeatCharacter').value = NOT_EXAMINED;
-
-            const lymphNodesPalpable = document.getElementById('lymphNodesPalpable');
-            const localLapGroupContainer = document.getElementById('localLapGroupContainer');
-            function toggleLocalLapGroup() {
-                if (lymphNodesPalpable.value === 'Local LAP') {
-                    localLapGroupContainer.style.display = 'block';
-                } else {
-                    localLapGroupContainer.style.display = 'none';
-                    document.getElementById('localLapGroup').value = NOT_EXAMINED;
-                }
-            }
-            lymphNodesPalpable.addEventListener('change', toggleLocalLapGroup);
-
-            const murmurPresentSelect = document.getElementById('murmurPresent');
-            const murmurDetailsDiv = document.getElementById('murmurDetails');
-            function toggleMurmurDetails() {
-                if (murmurPresentSelect.value === 'Yes') {
-                    murmurDetailsDiv.style.display = 'grid';
-                } else {
-                    murmurDetailsDiv.style.display = 'none';
-                    document.getElementById('murmurTiming').value = NOT_EXAMINED;
-                    document.getElementById('murmurShape').value = NOT_EXAMINED;
-                    document.getElementById('murmurLoudness').value = NOT_EXAMINED;
-                    document.getElementById('murmurLocation').value = NOT_EXAMINED;
-                    document.getElementById('murmurRadiation').value = NOT_EXAMINED;
-                    document.getElementById('murmurPitchQuality').value = NOT_EXAMINED;
-                }
-            }
-            murmurPresentSelect.addEventListener('change', toggleMurmurDetails);
 
             function getSelectedCheckboxes(checkboxes) {
                 return Array.from(checkboxes)
@@ -1512,7 +834,7 @@
             }
 
 
-            // Additional neurological and abdominal examination fields use the same
+            // Neurological and compact examination fields use the same
             // form controls and session draft as the original clinical sections.
             const additionalExamFields = Array.from(document.querySelectorAll('[data-exam-path]'));
             const additionalMultiSelects = new Map();
@@ -1584,23 +906,14 @@
                         facialExpression: document.getElementById('facialExpression').value,
                         observations: document.getElementById('generalObservations').value,
                     },
-                    vitals: { bp: document.getElementById('bloodPressure').value, hr: document.getElementById('heartRate').value, rr: document.getElementById('respiratoryRate').value, temp: document.getElementById('temperature').value, spo2: document.getElementById('spo2').value, pain: document.getElementById('pain').value, },
+                    vitals: { bp: document.getElementById('bloodPressure').value, hr: document.getElementById('heartRate').value, rr: document.getElementById('respiratoryRate').value, temp: document.getElementById('temperature').value, spo2: document.getElementById('spo2').value, },
                     anthropometrics: { height: document.getElementById('height').value, weight: document.getElementById('weight').value, bmi: bmiResultEl.textContent, },
-                    hand: { color: getSelectedCheckboxes(handColorCheckboxes), temperature: document.getElementById('handTemperature').value, nailChanges: getSelectedCheckboxes(nailChangesCheckboxes), tremor: getSelectedCheckboxes(handTremorCheckboxes), cvSigns: getSelectedCheckboxes(handCVSignsCheckboxes), pulse: { rate: document.getElementById('pulseRate').value, rhythm: document.getElementById('pulseRhythm').value, volume: document.getElementById('pulseVolume').value } },
-                    eyes: { generalFindings: getSelectedCheckboxes(eyeFindingsCheckboxes), fundoscopy: document.getElementById('fundoscopy').value },
-                    mouth: { generalFindings: getSelectedCheckboxes(mouthGeneralCheckboxes), tongueFindings: getSelectedCheckboxes(tongueFindingsCheckboxes) },
-                    legEdema: document.getElementById('legEdema').value,
-                    lymphNodes: { palpable: document.getElementById('lymphNodesPalpable').value, group: document.getElementById('localLapGroup').value, consistency: document.getElementById('lymphNodeConsistency').value },
-                    jvp: getSelectedCheckboxes(jvpFindingsCheckboxes),
-                    cardiovascularExam: { inspection: { findings: getSelectedCheckboxes(cvInspectionCheckboxes), notes: document.getElementById('cvInspectionNotes').value }, palpation: { apexBeatLocation: document.getElementById('apexBeatLocation').value, apexBeatCharacter: document.getElementById('apexBeatCharacter').value, thrillsHeaves: getSelectedCheckboxes(cvPalpationThrillsCheckboxes), notes: document.getElementById('cvPalpationNotes').value }, auscultation: { heartSounds: getSelectedCheckboxes(heartSoundsCheckboxes), extraHeartSounds: getSelectedCheckboxes(extraHeartSoundsCheckboxes), murmurPresent: document.getElementById('murmurPresent').value, murmur: { timing: document.getElementById('murmurTiming').value, shape: document.getElementById('murmurShape').value, loudness: document.getElementById('murmurLoudness').value, location: document.getElementById('murmurLocation').value, radiation: document.getElementById('murmurRadiation').value, pitchQuality: document.getElementById('murmurPitchQuality').value }, notes: document.getElementById('cvAuscultationNotes').value } },
-                    peripheralVascularExam: { pulses: { radialR: document.getElementById('pulseRadialR').value, radialL: document.getElementById('pulseRadialL').value, brachialR: document.getElementById('pulseBrachialR').value, brachialL: document.getElementById('pulseBrachialL').value, femoralR: document.getElementById('pulseFemoralR').value, femoralL: document.getElementById('pulseFemoralL').value, poplitealR: document.getElementById('pulsePoplitealR').value, poplitealL: document.getElementById('pulsePoplitealL').value, dorsalisPedisR: document.getElementById('pulseDorsalisPedisR').value, dorsalisPedisL: document.getElementById('pulseDorsalisPedisL').value, posteriorTibialR: document.getElementById('pulsePosteriorTibialR').value, posteriorTibialL: document.getElementById('pulsePosteriorTibialL').value, notes: document.getElementById('peripheralPulsesNotes').value }, abiResult: document.getElementById('abiResult').value, bruits: { detected: getSelectedCheckboxes(bruitsAuscultationCheckboxes), notes: document.getElementById('bruitsNotes').value } },
-                    respiratoryBrief: { tracheaPosition: document.getElementById('tracheaPosition').value, chestExpansion: document.getElementById('chestExpansion').value, auscultationNotes: document.getElementById('respiratoryAuscultationNotes').value }
                 };
             }
 
             function setExamDataToForm(examData) {
                 if (!examData) return;
-                setAdditionalExamData(examData);
+                setAdditionalExamData({...examData, focusedExam:projectFocusedExam(examData)});
                 for (const field of sectionNoteFields) field.value = examData.sectionNotes?.[field.dataset.sectionNote] ?? '';
                 const setVal = (id, value) => {
                     const el = document.getElementById(id);
@@ -1640,50 +953,12 @@
                 setVal('generalObservations', gs.observations);
 
                 const vitals = examData.vitals || {};
-                setVal('bloodPressure', vitals.bp); setVal('heartRate', vitals.hr); setVal('respiratoryRate', vitals.rr); setVal('temperature', vitals.temp); setVal('spo2', vitals.spo2); setVal('pain', vitals.pain);
+                setVal('bloodPressure', vitals.bp); setVal('heartRate', vitals.hr); setVal('respiratoryRate', vitals.rr); setVal('temperature', vitals.temp); setVal('spo2', vitals.spo2);
 
                 const anthro = examData.anthropometrics || {};
                 setVal('height', anthro.height); setVal('weight', anthro.weight);
                 if (anthro.height && anthro.weight) calculateBmi();
 
-                const hand = examData.hand || {};
-                setSelectedCheckboxes(handColorCheckboxes, 'handColorDisplay', hand.color);
-                setVal('handTemperature', hand.temperature);
-                setSelectedCheckboxes(nailChangesCheckboxes, 'nailChangesDisplay', hand.nailChanges);
-                setSelectedCheckboxes(handTremorCheckboxes, 'handTremorDisplay', hand.tremor);
-                setSelectedCheckboxes(handCVSignsCheckboxes, 'handCVSignsDisplay', hand.cvSigns); 
-                if (hand.pulse) { setVal('pulseRate', hand.pulse.rate); setVal('pulseRhythm', hand.pulse.rhythm); setVal('pulseVolume', hand.pulse.volume); }
-
-                const eyes = examData.eyes || {};
-                setSelectedCheckboxes(eyeFindingsCheckboxes, 'eyeFindingsDisplay', eyes.generalFindings);
-                setVal('fundoscopy', eyes.fundoscopy);
-
-                const mouth = examData.mouth || {};
-                setSelectedCheckboxes(mouthGeneralCheckboxes, 'mouthGeneralDisplay', mouth.generalFindings);
-                setSelectedCheckboxes(tongueFindingsCheckboxes, 'tongueFindingsDisplay', mouth.tongueFindings);
-
-                setVal('legEdema', examData.legEdema); 
-                
-                const lymphNodes = examData.lymphNodes || {};
-                setVal('lymphNodesPalpable', lymphNodes.palpable);
-                toggleLocalLapGroup();
-                setVal('localLapGroup', lymphNodes.group);
-                setVal('lymphNodeConsistency', lymphNodes.consistency);
-
-                setSelectedCheckboxes(jvpFindingsCheckboxes, 'jvpFindingsDisplay', examData.jvp);
-
-                const cvExam = examData.cardiovascularExam || {};
-                if (cvExam.inspection) { setSelectedCheckboxes(cvInspectionCheckboxes, 'cvInspectionDisplay', cvExam.inspection.findings); setVal('cvInspectionNotes', cvExam.inspection.notes); }
-                if (cvExam.palpation) { setVal('apexBeatLocation', cvExam.palpation.apexBeatLocation); setVal('apexBeatCharacter', cvExam.palpation.apexBeatCharacter); setSelectedCheckboxes(cvPalpationThrillsCheckboxes, 'cvPalpationThrillsDisplay', cvExam.palpation.thrillsHeaves); setVal('cvPalpationNotes', cvExam.palpation.notes); }
-                if (cvExam.auscultation) { setSelectedCheckboxes(heartSoundsCheckboxes, 'heartSoundsDisplay', cvExam.auscultation.heartSounds); setSelectedCheckboxes(extraHeartSoundsCheckboxes, 'extraHeartSoundsDisplay', cvExam.auscultation.extraHeartSounds); setVal('murmurPresent', cvExam.auscultation.murmurPresent); toggleMurmurDetails(); if (cvExam.auscultation.murmur) { setVal('murmurTiming', cvExam.auscultation.murmur.timing); setVal('murmurShape', cvExam.auscultation.murmur.shape); setVal('murmurLoudness', cvExam.auscultation.murmur.loudness); setVal('murmurLocation', cvExam.auscultation.murmur.location); setVal('murmurRadiation', cvExam.auscultation.murmur.radiation); setVal('murmurPitchQuality', cvExam.auscultation.murmur.pitchQuality); } setVal('cvAuscultationNotes', cvExam.auscultation.notes); }
-
-                const pvExam = examData.peripheralVascularExam || {};
-                if (pvExam.pulses) { setVal('pulseRadialR', pvExam.pulses.radialR); setVal('pulseRadialL', pvExam.pulses.radialL); setVal('pulseBrachialR', pvExam.pulses.brachialR); setVal('pulseBrachialL', pvExam.pulses.brachialL); setVal('pulseFemoralR', pvExam.pulses.femoralR); setVal('pulseFemoralL', pvExam.pulses.femoralL); setVal('pulsePoplitealR', pvExam.pulses.poplitealR); setVal('pulsePoplitealL', pvExam.pulses.poplitealL); setVal('pulseDorsalisPedisR', pvExam.pulses.dorsalisPedisR); setVal('pulseDorsalisPedisL', pvExam.pulses.dorsalisPedisL); setVal('pulsePosteriorTibialR', pvExam.pulses.posteriorTibialR); setVal('pulsePosteriorTibialL', pvExam.pulses.posteriorTibialL); setVal('peripheralPulsesNotes', pvExam.pulses.notes); }
-                setVal('abiResult', pvExam.abiResult);
-                if (pvExam.bruits) { setSelectedCheckboxes(bruitsAuscultationCheckboxes, 'bruitsAuscultationDisplay', pvExam.bruits.detected); setVal('bruitsNotes', pvExam.bruits.notes); }
-
-                const respBrief = examData.respiratoryBrief || {};
-                setVal('tracheaPosition', respBrief.tracheaPosition); setVal('chestExpansion', respBrief.chestExpansion); setVal('respiratoryAuscultationNotes', respBrief.auscultationNotes);
             }
 
             function saveAndProceed(destination,complete=false,clear=false) {
@@ -1715,15 +990,13 @@
                     if(!doctor||doctor.deactivated||doctor.role!=='doctor'||doctor.speciality!=='Cardiology'){location.replace('index.html');return;}
                     const record=await loadPatientSession({db,auth,appId,uid:user.uid,patientId});
                     if(record.examination && typeof record.examination==='object')setExamDataToForm(record.examination);
-                    calculateGcs();toggleLocalLapGroup();toggleMurmurDetails();
+                    calculateGcs();
                     autosave=await createPatientAutosave({db,auth,appId,uid:user.uid,patientId,section:'examination',read:getExamDataFromForm});
                     formRoot.inert=false;
                 }catch(error){formRoot.inert=false;alert('Unable to load the patient securely. Return to the dashboard and retry.');}
             });
 
             calculateGcs();
-            toggleLocalLapGroup();
-            toggleMurmurDetails();
         });
     </script>
 </body>

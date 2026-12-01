@@ -180,7 +180,9 @@
                 summary += `\n\nOn examination, vital signs were notable for a blood pressure of ${vitals.bp || 'N/A'} mmHg and a heart rate of ${vitals.hr || 'N/A'} bpm.`;
             }
             
-            if (cardiovascularExam?.auscultation?.murmurPresent === 'Yes') {
+            if (Object.hasOwn(examination?.focusedExam || {}, 'cardiacAuscultation')) {
+                if (examination.focusedExam.cardiacAuscultation?.trim()) summary += `\n\nCardiac auscultation: ${examination.focusedExam.cardiacAuscultation}`;
+            } else if (cardiovascularExam?.auscultation?.murmurPresent === 'Yes') {
                 const murmur = cardiovascularExam.auscultation.murmur || {};
                 summary += ` A ${murmur.timing || ''} murmur of grade ${String(murmur.loudness || '').split(' ')[0] || ''} was noted at the ${murmur.location || 'unspecified area'}.`;
             }
