@@ -339,7 +339,7 @@
         <div id="messageBox" class="p-4 rounded-md text-center"></div>
 
         <div class="flex flex-wrap gap-4 mb-4">
-            <button id="addNewPatientButton" class="button">
+            <button id="addNewPatientButton" class="button disabled:opacity-50" disabled>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /></svg>
                 Add New Patient
             </button>
@@ -389,6 +389,26 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- Register a patient before opening the clinical workflow -->
+    <div id="addPatientModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="addPatientTitle">
+        <div class="modal-content max-w-lg">
+            <button id="closeAddPatientModal" type="button" class="close-modal-button" aria-label="Cancel">&times;</button>
+            <h3 id="addPatientTitle" class="text-2xl font-bold text-gray-800 mb-2">Add New Patient</h3>
+            <p class="text-sm text-gray-600 mb-5">Only the patient name is required. The record is saved immediately; all other details can be completed later.</p>
+            <form id="addPatientForm">
+                <div class="form-group">
+                    <label for="newPatientName">Patient Name *</label>
+                    <input id="newPatientName" name="patientName" type="text" placeholder="Enter patient name" required maxlength="200" dir="auto" autocomplete="off">
+                </div>
+                <p id="addPatientStatus" class="text-sm text-gray-600" role="status" aria-live="polite"></p>
+                <div class="modal-buttons flex-wrap">
+                    <button id="saveNewPatientButton" type="submit" value="save" class="button disabled:opacity-50">Save Patient</button>
+                    <button id="saveAndOpenPatientButton" type="submit" value="continue" class="button secondary disabled:opacity-50">Save &amp; Open History</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -573,12 +593,13 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, collection, onSnapshot, updateDoc, arrayUnion, arrayRemove, deleteDoc, addDoc, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, collection, onSnapshot, updateDoc, arrayUnion, arrayRemove, deleteDoc, addDoc, query, where, getDocs, orderBy, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "AIzaSyDMIZubC87_z2tCnURoqQIJjCWPPdWFdnk", authDomain: "pcms-e1162.firebaseapp.com", projectId: "pcms-e1162", storageBucket: "pcms-e1162.firebasestorage.app", messagingSenderId: "383068543378", appId: "1:383068543378:web:00c7d2bf95f9ded63a494b", measurementId: "G-4C1P3GB6PP" }; 
         
         let app, db, auth, doctorUserId, doctorSpeciality, doctorName;
+        let registrationDoctorUid = null, registrationRef = null, registrationRefOwner = null, registeringPatient = false;
         let allPatients = [], linkedInstitutions = [], linkedDoctors = [], allSentConsults = [], allReceivedConsults = [];
 
         const dom = {
@@ -586,6 +607,13 @@
             doctorNameSpan: document.getElementById('doctorName'),
             messageBox: document.getElementById('messageBox'),
             addNewPatientButton: document.getElementById('addNewPatientButton'),
+            addPatientModal: document.getElementById('addPatientModal'),
+            closeAddPatientModal: document.getElementById('closeAddPatientModal'),
+            addPatientForm: document.getElementById('addPatientForm'),
+            newPatientName: document.getElementById('newPatientName'),
+            addPatientStatus: document.getElementById('addPatientStatus'),
+            saveNewPatientButton: document.getElementById('saveNewPatientButton'),
+            saveAndOpenPatientButton: document.getElementById('saveAndOpenPatientButton'),
             patientsTableBody: document.getElementById('patientsTableBody'),
             dataAnalysisButton: document.getElementById('dataAnalysisButton'),
             simpleSearchInput: document.getElementById('simpleSearchInput'),
@@ -643,6 +671,95 @@
         function showMessage(message, isError) { dom.messageBox.textContent = message; dom.messageBox.style.display = 'block'; dom.messageBox.className = `p-4 rounded-md text-center ${isError ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`; if (!isError) setTimeout(() => { dom.messageBox.style.display = 'none'; }, 5000); }
         async function handleLogout() { try { if (auth && auth.currentUser) await signOut(auth); sessionStorage.removeItem('currentPatientRecord'); sessionStorage.removeItem('currentPatientRecordOwner'); window.location.href = 'index.html'; } catch (error) { showMessage("Failed to log out.", true); } }
         function redirectToLoginWithError(message) { sessionStorage.setItem('loginErrorMessage', message); window.location.href = 'index.html'; }
+
+        function canRegisterPatient() {
+            return !!registrationDoctorUid && registrationDoctorUid === doctorUserId && auth?.currentUser?.uid === registrationDoctorUid;
+        }
+
+        function openAddPatientModal() {
+            if (!canRegisterPatient() || registeringPatient) return;
+            // Reserve one document ID for this registration, including retries.
+            registrationRef = doc(collection(db, `artifacts/${appId}/doctors/${registrationDoctorUid}/patients`));
+            registrationRefOwner = registrationDoctorUid;
+            dom.addPatientForm.reset();
+            dom.addPatientStatus.textContent = '';
+            dom.addPatientModal.classList.add('active');
+            dom.newPatientName.focus();
+        }
+
+        function closeAddPatientModal() {
+            if (registeringPatient) return;
+            registrationRef = null;
+            registrationRefOwner = null;
+            dom.addPatientForm.reset();
+            dom.addPatientStatus.textContent = '';
+            dom.addPatientModal.classList.remove('active');
+            dom.addNewPatientButton.focus();
+        }
+
+        function setRegistrationBusy(busy) {
+            registeringPatient = busy;
+            dom.newPatientName.disabled = busy;
+            dom.saveNewPatientButton.disabled = busy;
+            dom.saveAndOpenPatientButton.disabled = busy;
+            dom.closeAddPatientModal.disabled = busy;
+        }
+
+        async function registerPatient(event) {
+            event.preventDefault();
+            if (registeringPatient || !registrationRef || !canRegisterPatient() || registrationRefOwner !== registrationDoctorUid) return;
+            const name = dom.newPatientName.value.trim();
+            if (!name) {
+                dom.addPatientStatus.textContent = 'Please enter the patient name.';
+                dom.newPatientName.focus();
+                return;
+            }
+            const openHistory = event.submitter?.value === 'continue';
+            const owner = registrationDoctorUid;
+            const ref = registrationRef;
+            setRegistrationBusy(true);
+            dom.addPatientStatus.textContent = 'Saving patient record…';
+            try {
+                await runTransaction(db, async transaction => {
+                    if (!canRegisterPatient() || registrationDoctorUid !== owner) throw new Error('Patient registration session changed.');
+                    const existing = await transaction.get(ref);
+                    if (!canRegisterPatient() || registrationDoctorUid !== owner) throw new Error('Patient registration session changed.');
+                    if (existing.exists()) {
+                        // If an earlier attempt committed but its response was interrupted,
+                        // reuse that record rather than creating or overwriting another.
+                        if (existing.data().history?.demographics?.name !== name) throw new Error('This registration ID is already in use.');
+                        return;
+                    }
+                    transaction.set(ref, {
+                        history: {
+                            demographics: { name, dob: '', gender: '', maritalStatus: '', occupation: '', bloodGroup: '', address: '', phoneNumber: '' }
+                        },
+                        lastUpdated: serverTimestamp()
+                    });
+                });
+                if (!canRegisterPatient() || registrationDoctorUid !== owner) return;
+                sessionStorage.removeItem('currentPatientRecord');
+                sessionStorage.removeItem('currentPatientRecordOwner');
+                setRegistrationBusy(false);
+                closeAddPatientModal();
+                if (openHistory) {
+                    // This real Firestore ID takes the existing-patient update path on final submit.
+                    window.location.href = `history-page.html?from=cardiology-dashboard.html&patientId=${encodeURIComponent(ref.id)}`;
+                    return;
+                }
+                // Show the newly registered patient even if old search filters were active.
+                dom.simpleSearchInput.value = '';
+                ['filterGender', 'filterMinAge', 'filterMaxAge', 'filterLastVisit'].forEach(id => document.getElementById(id).value = '');
+                filterPatients();
+                showMessage('Patient added to records. You can open Edit to complete the remaining details.', false);
+            } catch (error) {
+                console.error('Patient registration failed:', error);
+                dom.addPatientStatus.textContent = 'Unable to save the patient. Please retry.';
+            } finally {
+                setRegistrationBusy(false);
+                if (registrationRef && registrationRefOwner !== registrationDoctorUid) closeAddPatientModal();
+            }
+        }
 
         async function deletePatient(patientId) {
             if (!doctorUserId) return;
@@ -774,14 +891,19 @@
         async function markNotificationAsRead(notificationId) { if (!doctorUserId || !notificationId) return; try { await updateDoc(doc(db, `artifacts/${appId}/doctors/${doctorUserId}/notifications`, notificationId), { read: true }); } catch (error) { showMessage("Failed to mark notification as read.", true); } }
         async function deleteNotification(notificationId) { if (!doctorUserId || !notificationId) return; showCustomConfirm("Delete Notification", "Are you sure you want to delete this notification?", async () => { try { await deleteDoc(doc(db, `artifacts/${appId}/doctors/${doctorUserId}/notifications`, notificationId)); showMessage("Notification deleted.", false); } catch (error) { showMessage("Failed to delete notification.", true); } }); }
         async function markAllNotificationsAsRead() { if (!doctorUserId) return; try { const q = query(collection(db, `artifacts/${appId}/doctors/${doctorUserId}/notifications`), where('read', '==', false)); const snapshot = await getDocs(q); const batch = db.batch(); snapshot.docs.forEach(docSnap => batch.update(docSnap.ref, { read: true })); await batch.commit(); showMessage("All notifications marked as read.", false); } catch (error) { showMessage("Failed to mark all notifications as read.", true); } }
-        async function initializeFirebase() { try { if (!app) { app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app); } onAuthStateChanged(auth, async (user) => { if (user) { doctorUserId = user.uid; const doctorDocRef = doc(db, `artifacts/${appId}/public/data/doctors`, user.uid); try { const doctorDocSnap = await getDoc(doctorDocRef); if (doctorDocSnap.exists()) { const doctorData = doctorDocSnap.data(); if (doctorData.deactivated) { await signOut(auth); redirectToLoginWithError("Your account is deactivated."); } else if (doctorData.role === 'doctor' && doctorData.speciality === 'Cardiology') { dom.doctorNameSpan.textContent = doctorData.name || 'Doctor'; doctorName = doctorData.name || 'Doctor'; doctorSpeciality = doctorData.speciality; fetchPatients(); fetchLinkedEntities(); fetchSentConsults(); fetchReceivedConsults(); fetchNotifications(); } else { await signOut(auth); redirectToLoginWithError("Access denied. Not a Cardiology account."); } } else { await signOut(auth); redirectToLoginWithError("Doctor account record not found."); } } catch (firestoreError) { await signOut(auth); redirectToLoginWithError("Error loading account data."); } } else { redirectToLoginWithError("Please log in."); } }); } catch (error) { redirectToLoginWithError("Failed to initialize app."); } }
+        async function initializeFirebase() { try { if (!app) { app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app); } onAuthStateChanged(auth, async (user) => { registrationDoctorUid = null; dom.addNewPatientButton.disabled = true; if (!registeringPatient && dom.addPatientModal.classList.contains('active')) closeAddPatientModal(); if (user) { doctorUserId = user.uid; const doctorDocRef = doc(db, `artifacts/${appId}/public/data/doctors`, user.uid); try { const doctorDocSnap = await getDoc(doctorDocRef); if (doctorDocSnap.exists()) { const doctorData = doctorDocSnap.data(); if (doctorData.deactivated) { await signOut(auth); redirectToLoginWithError("Your account is deactivated."); } else if (doctorData.role === 'doctor' && doctorData.speciality === 'Cardiology') { dom.doctorNameSpan.textContent = doctorData.name || 'Doctor'; doctorName = doctorData.name || 'Doctor'; doctorSpeciality = doctorData.speciality; if (auth.currentUser?.uid !== user.uid) return; registrationDoctorUid = user.uid; dom.addNewPatientButton.disabled = false; fetchPatients(); fetchLinkedEntities(); fetchSentConsults(); fetchReceivedConsults(); fetchNotifications(); } else { await signOut(auth); redirectToLoginWithError("Access denied. Not a Cardiology account."); } } else { await signOut(auth); redirectToLoginWithError("Doctor account record not found."); } } catch (firestoreError) { await signOut(auth); redirectToLoginWithError("Error loading account data."); } } else { redirectToLoginWithError("Please log in."); } }); } catch (error) { redirectToLoginWithError("Failed to initialize app."); } }
         let confirmActionCallback = null;
         function showCustomConfirm(title, message, callback) { const confirmModalOverlay = document.createElement('div'); confirmModalOverlay.id = 'customConfirmModalOverlay'; confirmModalOverlay.className = 'modal-overlay active'; confirmModalOverlay.innerHTML = `<div class="modal-content max-w-sm"><h3 class="text-xl font-bold text-gray-800 mb-4 text-center">${title}</h3><p class="text-gray-700 text-center mb-6">${message}</p><div class="modal-buttons justify-center"><button id="customConfirmCancelBtn" class="button secondary">Cancel</button><button id="customConfirmOkBtn" class="button">OK</button></div></div>`; document.body.appendChild(confirmModalOverlay); confirmActionCallback = callback; document.getElementById('customConfirmCancelBtn').addEventListener('click', () => { document.body.removeChild(confirmModalOverlay); confirmActionCallback = null; }); document.getElementById('customConfirmOkBtn').addEventListener('click', () => { if (confirmActionCallback) confirmActionCallback(); document.body.removeChild(confirmModalOverlay); confirmActionCallback = null; }); }
         
         document.addEventListener('DOMContentLoaded', () => {
             initializeFirebase();
             dom.logoutButton.addEventListener('click', handleLogout);
-            dom.addNewPatientButton.addEventListener('click', () => { sessionStorage.removeItem('currentPatientRecord'); sessionStorage.removeItem('currentPatientRecordOwner'); window.location.href = `history-page.html?from=cardiology-dashboard.html`; });
+            dom.addNewPatientButton.addEventListener('click', openAddPatientModal);
+            dom.closeAddPatientModal.addEventListener('click', closeAddPatientModal);
+            dom.addPatientForm.addEventListener('submit', registerPatient);
+            dom.addPatientModal.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closeAddPatientModal();
+            });
             dom.dataAnalysisButton.addEventListener('click', () => window.location.href = 'data-analytics.html');
             dom.simpleSearchInput.addEventListener('input', filterPatients);
             dom.advancedSearchBtn.addEventListener('click', () => dom.advancedSearchModal.classList.add('active'));
